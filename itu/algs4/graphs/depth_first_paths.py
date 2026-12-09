@@ -3,6 +3,7 @@
 # This is python3
 
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.graphs.graph import Graph
 
 
 class DepthFirstPaths:
@@ -18,7 +19,7 @@ class DepthFirstPaths:
 
     """
 
-    def __init__(self, G, s):
+    def __init__(self, G: Graph, s: int) -> None:
         """Computes a path between s and every other vertex in graph G.
 
         :param G: the graph
@@ -32,7 +33,7 @@ class DepthFirstPaths:
         self._validateVertex(s)
         self._dfs(G, s)
 
-    def _dfs(self, G, v):
+    def _dfs(self, G: Graph, v: int) -> None:
         # depth first search from v
         self._marked[v] = True
         for w in G.adj(v):
@@ -40,7 +41,7 @@ class DepthFirstPaths:
                 self._edgeTo[w] = v
                 self._dfs(G, w)
 
-    def has_path_to(self, v):
+    def has_path_to(self, v: int) -> bool:
         """Is there a path between the source vertex s and vertex v?
 
         :param v: the vertex
@@ -51,7 +52,7 @@ class DepthFirstPaths:
         self._validateVertex(v)
         return self._marked[v]
 
-    def path_to(self, v):
+    def path_to(self, v: int) -> Stack[int] | None:
         """Returns a path between the source vertex s and vertex v, or None if
         no such path.
 
@@ -64,7 +65,7 @@ class DepthFirstPaths:
         self._validateVertex(v)
         if not self.has_path_to(v):
             return None
-        path = Stack()
+        path: Stack[int] = Stack()
         w = v
         while w != self._s:
             path.push(w)
@@ -73,11 +74,11 @@ class DepthFirstPaths:
 
         return path
 
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         # throw an ValueError unless 0 <= v < V
         V = len(self._marked)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":
@@ -95,11 +96,13 @@ if __name__ == "__main__":
     for v in range(G.V()):
         if dfs.has_path_to(v):
             stdio.writef("%d to %d:  ", s, v)
-            for x in dfs.path_to(v):
-                if x == s:
-                    stdio.write(x)
-                else:
-                    stdio.writef("-%i", x)
+            path = dfs.path_to(v)
+            if path is not None:
+                for x in path:
+                    if x == s:
+                        stdio.write(x)
+                    else:
+                        stdio.writef("-%i", x)
             stdio.writeln()
         else:
             stdio.writef("%d to %d:  not connected\n", s, v)

@@ -14,6 +14,7 @@ For more information, see chapter 4.2 of the book.
 import sys
 
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.graphs.directed_edge import DirectedEdge
 from itu.algs4.graphs.edge_weighted_digraph import EdgeWeightedDigraph
 from itu.algs4.stdlib import instream
 
@@ -31,27 +32,28 @@ class EdgeWeightedDirectedCycle:
 
     See Topological to compute a topological order if the edge-weighted digraph is acyclic.
 
-    For additional documentation, see Section 4.4 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 4.4 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
 
     """
 
-    def __init__(self, edge_weighted_digraph):
+    def __init__(self, edge_weighted_digraph: EdgeWeightedDigraph) -> None:
         """Determines whether the edge weighted digraph has a directed cycle
         and, if so, finds such a cycle.
 
         :digraph: the digraph
 
         """
-        self._cycle = None
+        self._cycle: Stack[DirectedEdge] | None = None
         self._on_stack = [False] * edge_weighted_digraph.V()
-        self._edge_to = [None] * edge_weighted_digraph.V()
+        self._edge_to: list[DirectedEdge | None] = [None] * edge_weighted_digraph.V()
         self._marked = [False] * edge_weighted_digraph.V()
         for v in range(edge_weighted_digraph.V()):
             if not self._marked[v]:
                 self._dfs(edge_weighted_digraph, v)
 
     # check that algorithm computes either the topological order or finds a directed cycle
-    def _dfs(self, graph, v):
+    def _dfs(self, graph: EdgeWeightedDigraph, v: int) -> None:
         self._on_stack[v] = True
         self._marked[v] = True
         for edge in graph.adj(v):
@@ -66,16 +68,17 @@ class EdgeWeightedDirectedCycle:
                 self._dfs(graph, w)
             # trace back directed cycle
             elif self._on_stack[w]:
-                self._cycle = Stack()
-                f = edge
-                while f.from_vertex() != w:
+                self._cycle = Stack[DirectedEdge]()
+                f: DirectedEdge | None = edge
+                while f is not None and f.from_vertex() != w:
                     self._cycle.push(f)
                     f = self._edge_to[f.from_vertex()]
+                assert f is not None
                 self._cycle.push(f)
 
         self._on_stack[v] = False
 
-    def has_cycle(self):
+    def has_cycle(self) -> bool:
         """Does the edge weighted digraph have a directed cycle?
 
         :returns: true if there is a cycle, false otherwise
@@ -83,11 +86,12 @@ class EdgeWeightedDirectedCycle:
         """
         return self._cycle is not None
 
-    def cycle(self):
+    def cycle(self) -> Stack[DirectedEdge] | None:
         """Returns a directed cycle if the edge weighted digraph has a directed
         cycle, and null otherwise.
 
-        :returns: a directed cycle (as an iterable) if the digraph has a directed cycle, and null otherwise
+        :returns: a directed cycle (as an iterable) if the digraph has a directed cycle,
+            and null otherwise
 
         """
         return self._cycle

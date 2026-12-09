@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """instream.py.
 
@@ -10,17 +11,19 @@ The instream module defines the InStream class.
 
 import re
 import sys
+from typing import Protocol
+from urllib import request as urllib
 
-if sys.hexversion < 0x03000000:
-    import urllib
-else:
-    from urllib import request as urllib
+
+class _StreamProtocol(Protocol):
+    def readline(self) -> str | bytes: ...
+    def close(self) -> None: ...
+
 
 # -----------------------------------------------------------------------
 
 
 class InStream:
-
     """An InStream object wraps around a text file or sys.stdin, and supports
     reading from that stream.
 
@@ -39,7 +42,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def __init__(self, fileOrUrl=None):
+    def __init__(self, fileOrUrl: str | None = None) -> None:
         """Construct self to wrap around a stream.
 
         The stream can be a file whose name is given as fileOrUrl, a
@@ -48,7 +51,7 @@ class InStream:
 
         """
         self._buffer = ""
-        self._stream = None
+        self._stream: _StreamProtocol | None = None
         self._readingWebPage = False
 
         if fileOrUrl is None:
@@ -60,20 +63,30 @@ class InStream:
 
         # Try to open a file, then a URL.
         try:
-            if sys.hexversion < 0x03000000:
-                self._stream = open(fileOrUrl, "rU")
-            else:
-                self._stream = open(fileOrUrl, "r", encoding="utf-8")
-        except IOError:
+            self._stream = open(fileOrUrl, encoding="utf-8")
+        except OSError:
             try:
                 self._stream = urllib.urlopen(fileOrUrl)
                 self._readingWebPage = True
-            except IOError:
-                raise IOError("No such file or URL: " + fileOrUrl)
+            except OSError as e:
+                raise OSError("No such file or URL: " + fileOrUrl) from e
 
     # -------------------------------------------------------------------
 
-    def _readRegExp(self, regExp):
+    def _readline(self) -> str:
+        """Read a line from the stream and return as str.
+
+        Handles decoding bytes from web pages and strings from files.
+        """
+        assert self._stream is not None
+        line = self._stream.readline()
+        if self._readingWebPage and isinstance(line, bytes):
+            return line.decode("utf-8")
+        return str(line)
+
+    # -------------------------------------------------------------------
+
+    def _readRegExp(self, regExp: str) -> str:
         """Discard leading white space characters from the stream wrapped by
         self.
 
@@ -95,21 +108,19 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def isEmpty(self):
+    def isEmpty(self) -> bool:
         """Return True iff no non-whitespace characters remain in the stream
         wrapped by self."""
         while self._buffer.strip() == "":
-            line = self._stream.readline()
-            if sys.hexversion < 0x03000000 or self._readingWebPage:
-                line = line.decode("utf-8")
+            line = self._readline()
             if line == "":
                 return True
-            self._buffer += str(line)
+            self._buffer += line
         return False
 
     # -------------------------------------------------------------------
 
-    def readInt(self):
+    def readInt(self) -> int:
         """Discard leading white space characters from the stream wrapped by
         self.
 
@@ -140,7 +151,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readAllInts(self):
+    def readAllInts(self) -> list[int]:
         """Read all remaining strings from the stream wrapped by self, convert
         each to an int, and return those ints in an array.
 
@@ -157,7 +168,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readFloat(self):
+    def readFloat(self) -> float:
         """Discard leading white space characters from the stream wrapped by
         self.
 
@@ -173,7 +184,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readAllFloats(self):
+    def readAllFloats(self) -> list[float]:
         """Read all remaining strings from the stream wrapped by self, convert
         each to a float, and return those floats in an array.
 
@@ -190,7 +201,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readBool(self):
+    def readBool(self) -> bool:
         """Discard leading white space characters from the stream wrapped by
         self.
 
@@ -208,7 +219,7 @@ class InStream:
 
     # -----------------------------------------------------------------------
 
-    def readAllBools(self):
+    def readAllBools(self) -> list[bool]:
         """Read all remaining strings from the stream wrapped by self, convert
         each to a bool, and return those bools in an array.
 
@@ -225,7 +236,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readString(self):
+    def readString(self) -> str:
         """Discard leading white space characters from the stream wrapped by
         self.
 
@@ -239,7 +250,7 @@ class InStream:
 
     # -----------------------------------------------------------------------
 
-    def readAllStrings(self):
+    def readAllStrings(self) -> list[str]:
         """Read all remaining strings from the stream wrapped by self, and
         return them in an array."""
         strings = []
@@ -250,21 +261,19 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def hasNextLine(self):
+    def hasNextLine(self) -> bool:
         """Return True iff the stream wrapped by self has a next line."""
         if self._buffer != "":
             return True
         else:
-            self._buffer = self._stream.readline()
-            if sys.hexversion < 0x03000000 or self._readingWebPage:
-                self._buffer = self._buffer.decode("utf-8")
+            self._buffer = self._readline()
             if self._buffer == "":
                 return False
             return True
 
     # -------------------------------------------------------------------
 
-    def readLine(self):
+    def readLine(self) -> str:
         """Read and return as a string the next line of the stream wrapped by
         self.
 
@@ -279,7 +288,7 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readAllLines(self):
+    def readAllLines(self) -> list[str]:
         """Read all remaining lines from the stream wrapped by self, and return
         them as strings in an array."""
         lines = []
@@ -290,20 +299,21 @@ class InStream:
 
     # -------------------------------------------------------------------
 
-    def readAll(self):
+    def readAll(self) -> str:
         """Read and return as a string all remaining lines of the stream
         wrapped by self."""
         s = self._buffer
         self._buffer = ""
-        for line in self._stream:
-            if sys.hexversion < 0x03000000 or self._readingWebPage:
-                line = line.decode("utf-8")
+        while True:
+            line = self._readline()
+            if line == "":
+                break
             s += line
         return s
 
     # -------------------------------------------------------------------
 
-    def __del__(self):
+    def __del__(self) -> None:
         """Close the stream wrapped by self."""
         if self._stream is not None:
             self._stream.close()
@@ -314,7 +324,7 @@ class InStream:
 # =======================================================================
 
 
-def _main():
+def _main() -> None:
     """For testing.
 
     The first command-line argument should be the name of the method

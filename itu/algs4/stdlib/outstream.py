@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """outstream.py.
 
@@ -7,18 +8,18 @@ The outstream module defines the OutStream class.
 """
 
 import sys
+from typing import Any
 
 # -----------------------------------------------------------------------
 
 
 class OutStream:
-
     """An OutStream object wraps around a text file or sys.stdout, and supports
     writing to that stream."""
 
     # -------------------------------------------------------------------
 
-    def __init__(self, f=None):
+    def __init__(self, f: str | None = None) -> None:
         """Construct self to wrap around a stream.
 
         If f is provided, then the stream is a file of that name.
@@ -28,59 +29,39 @@ class OutStream:
         if f is None:
             self._stream = sys.stdout
         else:
-            if sys.hexversion < 0x03000000:
-                self._stream = open(f, "w")
-            else:
-                self._stream = open(f, "w", encoding="utf-8")
+            self._stream = open(f, "w", encoding="utf-8")
 
     # -------------------------------------------------------------------
 
-    def writeln(self, x=""):
+    def writeln(self, x: Any = "") -> None:
         """Write x and an end-of-line mark to the stream wrapped by self."""
-        if sys.hexversion < 0x03000000:
-            print("Error: Python 3 is required.", file=sys.stderr)
-            sys.exit(1)
-            # x = unicode(x)
-            # x = x.encode("utf-8")
-        else:
-            x = str(x)
-        self._stream.write(x)
+        x_str = str(x)
+        self._stream.write(x_str)
         self._stream.write("\n")
         self._stream.flush()
 
     # -------------------------------------------------------------------
 
-    def write(self, x=""):
+    def write(self, x: Any = "") -> None:
         """Write x to the stream wrapped by self."""
-        if sys.hexversion < 0x03000000:
-            print("Error: Python 3 is required.", file=sys.stderr)
-            sys.exit(1)
-            # x = unicode(x)
-            # x = x.encode("utf-8")
-        else:
-            x = str(x)
-        self._stream.write(x)
+        x_str = str(x)
+        self._stream.write(x_str)
         self._stream.flush()
 
     # -------------------------------------------------------------------
 
-    def writef(self, fmt, *args):
+    def writef(self, fmt: str, *args: Any) -> None:
         """Write each element of args to the stream wrapped by self.
 
         Use the format specified by string fmt.
 
         """
         x = fmt % args
-        if sys.hexversion < 0x03000000:
-            print("Error: Python 3 is required.", file=sys.stderr)
-            sys.exit(1)
-            # x = unicode(x)
-            # x = x.encode("utf-8")
         self._stream.write(x)
         self._stream.flush()
 
     # -------------------------------------------------------------------
 
-    def __del__(self):
+    def __del__(self) -> None:
         """Close the stream wrapped by self."""
         self._stream.close()

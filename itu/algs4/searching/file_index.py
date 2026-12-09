@@ -5,9 +5,9 @@ import sys
 
 from itu.algs4.stdlib import stdio
 
-#  Execution:    python file_index.py file1.txt file2.txt file3.txt ...
+#  Execution:    uv run file_index.py file1.txt file2.txt file3.txt ...
 #
-#  % python file_index.py ex*.txt
+#  % uv run file_index.py ex*.txt
 #  age
 #   ex3.txt
 #   ex4.txt
@@ -19,9 +19,9 @@ from itu.algs4.stdlib import stdio
 #   ex3.txt
 #   ex4.txt
 #
-#  % python file_index.py *.txt
+#  % uv run file_index.py *.txt
 #
-#  % python file_index.py *.py
+#  % uv run file_index.py *.py
 
 
 """
@@ -32,25 +32,23 @@ from itu.algs4.stdlib import stdio
 
 # key = word, value = set of files containing that word
 if __name__ == "__main__":
-    st = {}
+    st: dict[str, set[str]] = {}
     args = sys.argv[1:]
 
     # create inverted index of all files
     print("Indexing files")
     for filename in args:
         print("  " + filename)
-        file = open(filename, "r")
+        file = open(filename)
         for line in file.readlines():
             for word in line.split():
                 if word not in st:
                     st[word] = set()
-                s = st.get(word)
-                s.add(file)
+                st[word].add(filename)
 
     # read queries from standard input, one per line
     while not stdio.isEmpty():
         query = stdio.readString()
         if query in st:
-            s = st.get(query)
-            for file in s:
-                print(" " + file.name)
+            for filename in st[query]:
+                print(" " + filename)

@@ -9,6 +9,7 @@ For additional documentation see Section 5.5 of Algorithms, 4th Edition
 by Robert Sedgewick and Kevin Wayne.
 
 """
+
 import sys
 
 from itu.algs4.stdlib.binary_stdin import BinaryStdIn
@@ -20,18 +21,21 @@ _L = 4096
 _W = 12
 
 
-def compress():
+def compress() -> None:
     """Reads a sequence of 8-bit bytes from standard input; compresses them using
     LZW compression with 12-bit codewords; and writes the results to standard
     output."""
     input_ = BinaryStdIn.read_string()
-    st = TST()
+    st: TST[int] = TST()
     for i in range(0, _R):
         st.put("" + chr(i), i)
     code = _R + 1
     while len(input_) > 0:
         s = st.longest_prefix_of(input_)
-        BinaryStdOut.write_int(st.get(s), _W)
+        assert s is not None
+        val = st.get(s)
+        assert val is not None
+        BinaryStdOut.write_int(val, _W)
         t = len(s)
         if t < len(input_) and code < _L:
             st.put(input_[0 : t + 1], code)
@@ -41,7 +45,7 @@ def compress():
     BinaryStdOut.close()
 
 
-def expand():
+def expand() -> None:
     """Reads a sequence of bit encoded using LZW compression with 12-bit codewords
     from standard input; expands them; and writes the results to standard
     output."""
@@ -72,11 +76,12 @@ def expand():
     BinaryStdOut.close()
 
 
-def main():
+def main() -> None:
     """Sample client that calls compress() if the command-line argument is "-",
     and expand() if it is "+".
 
-    Example: echo huhu | python3 algs4/strings/lzw.py - | python3 algs4/strings/lzw.py +
+    Example (from the repository root):
+        echo huhu | uv run -m itu.algs4.strings.lzw - | uv run -m itu.algs4.strings.lzw +
 
     """
     if sys.argv[1] == "-":

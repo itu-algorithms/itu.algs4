@@ -3,26 +3,27 @@
 # Python 3
 
 """
- *  Execution:    python kosaraju_sharir_scc.py filename.txt
- *  Dependencies: Digraph TransitiveClosure InStream DepthFirstOrder
- *  Data files:   https:#algs4.cs.princeton.edu/42digraph/tinyDG.txt
- *                https:#algs4.cs.princeton.edu/42digraph/mediumDG.txt
- *                https:#algs4.cs.princeton.edu/42digraph/largeDG.txt
- *
- *  Compute the strongly-connected components of a digraph using the
- *  Kosaraju-Sharir algorithm.
- *
- *  Runs in O(E + V) time.
- *
- *  % python kosaraju_sharir_scc.py tinyDG.txt
- *  5 strong components
- *  1
- *  0 2 3 4 5
- *  9 10 11 12
- *  6 8
- *  7
- *
+*  Execution:    uv run kosaraju_sharir_scc.py filename.txt
+*  Dependencies: Digraph TransitiveClosure InStream DepthFirstOrder
+*  Data files:   https:#algs4.cs.princeton.edu/42digraph/tinyDG.txt
+*                https:#algs4.cs.princeton.edu/42digraph/mediumDG.txt
+*                https:#algs4.cs.princeton.edu/42digraph/largeDG.txt
+*
+*  Compute the strongly-connected components of a digraph using the
+*  Kosaraju-Sharir algorithm.
+*
+*  Runs in O(E + V) time.
+*
+*  % uv run kosaraju_sharir_scc.py tinyDG.txt
+*  5 strong components
+*  1
+*  0 2 3 4 5
+*  9 10 11 12
+*  6 8
+*  7
+*
 """
+
 import sys
 
 from itu.algs4.errors.errors import IllegalArgumentException
@@ -34,13 +35,12 @@ from itu.algs4.stdlib.instream import InStream
 
 
 class KosarajuSharirSCC:
-
     """
     * Computes the strong components of the digraph G.
     * @param G the digraph
     """
 
-    def __init__(self, G):
+    def __init__(self, G: Digraph) -> None:
         self._marked = [False] * G.V()  # marked[v] = has vertex v been visited?
         self._id = [0] * G.V()  # id[v] = id of strong component containing v
         self._count = 0  # number of strongly-connected components
@@ -58,7 +58,7 @@ class KosarajuSharirSCC:
         assert self._check(G)
 
     # DFS on graph G
-    def _dfs(self, G, v):
+    def _dfs(self, G: Digraph, v: int) -> None:
         self._marked[v] = True
         self._id[v] = self._count
         for w in G.adj(v):
@@ -70,7 +70,7 @@ class KosarajuSharirSCC:
      * @return the number of strong components
      """
 
-    def count(self):
+    def count(self) -> int:
         return self._count
 
     """
@@ -83,7 +83,7 @@ class KosarajuSharirSCC:
      * @throws IllegalArgumentException unless 0 <= w < V
      """
 
-    def strongly_connected(self, v, w):
+    def strongly_connected(self, v: int, w: int) -> bool:
         self._validate_vertex(v)
         self._validate_vertex(w)
         return self._id[v] == self._id[w]
@@ -95,41 +95,37 @@ class KosarajuSharirSCC:
      * @throws IllegalArgumentException unless 0 <= s < V
      """
 
-    def id(self, v):
+    def id(self, v: int) -> int:
         self._validate_vertex(v)
         return self._id[v]
 
     # does the id[] array contain the strongly connected components?
-    def _check(self, G):
+    def _check(self, G: Digraph) -> bool:
         tc = TransitiveClosure(G)
         for v in range(G.V()):
             for w in range(G.V()):
-                if self.strongly_connected(v, w) != (
-                    tc.reachable(v, w) and tc.reachable(w, v)
-                ):
+                if self.strongly_connected(v, w) != (tc.reachable(v, w) and tc.reachable(w, v)):
                     return False
         return True
 
     # throw an IllegalArgumentException unless 0 <= v < V
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         V = len(self._marked)
         if v < 0 or v >= V:
-            raise IllegalArgumentException(
-                "vertex {} is not between 0 and {}".format(v, V - 1)
-            )
+            raise IllegalArgumentException(f"vertex {v} is not between 0 and {V - 1}")
 
 
-def main(args):
+def main(args: list[str]) -> None:
     stream = InStream(args[0])
     G = Digraph.from_stream(stream)
     scc = KosarajuSharirSCC(G)
 
     # number of connected components
     m = scc.count()
-    print("{} strong components".format(m))
+    print(f"{m} strong components")
 
     # compute list of vertices in each strong component
-    components = [Queue() for i in range(m)]
+    components: list[Queue[int]] = [Queue() for i in range(m)]
 
     for v in range(G.V()):
         components[scc.id(v)].enqueue(v)

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run
 from itu.algs4.sorting import merge
 from itu.algs4.stdlib import stdio
 

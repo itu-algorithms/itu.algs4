@@ -10,7 +10,7 @@ by Robert Sedgewick and Kevin Wayne.
 """
 
 
-def sort(a, w, radix=256):
+def sort(a: list[str], w: int, radix: int = 256) -> None:
     """Rearranges the array of w-character strings in ascending order.
 
     :param a: the array to be sorted
@@ -20,7 +20,7 @@ def sort(a, w, radix=256):
     """
 
     n = len(a)
-    aux = [None] * n
+    aux: list[str | None] = [None] * n
 
     for d in range(w - 1, -1, -1):  # from w-i to 0
         # sort by key-indexed counting on dth character
@@ -43,7 +43,9 @@ def sort(a, w, radix=256):
 
         # copy back
         for i in range(n):
-            a[i] = aux[i]
+            val = aux[i]
+            assert val is not None
+            a[i] = val
 
 
 if __name__ == "__main__":
@@ -54,7 +56,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     a = stdio.readAllStrings()

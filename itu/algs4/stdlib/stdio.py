@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """stdio.py.
 
@@ -26,12 +27,7 @@ import sys
 
 # Change sys.stdin so it provides universal newline support.
 
-if sys.hexversion < 0x03000000:
-    import os
-
-    sys.stdin = os.fdopen(sys.stdin.fileno(), "rU", 0)
-else:
-    sys.stdin = open(sys.stdin.fileno(), "r", newline=None)
+sys.stdin = open(sys.stdin.fileno(), newline=None)
 
 # =======================================================================
 # print to stderr
@@ -39,8 +35,13 @@ else:
 # =======================================================================
 
 
-def eprint(*args, **kwargs):
-    print(*args, file=sys.stderr, **kwargs)
+def eprint(
+    *args: object,
+    sep: str | None = " ",
+    end: str | None = "\n",
+    flush: bool = False,
+) -> None:
+    print(*args, file=sys.stderr, sep=sep, end=end, flush=flush)
 
 
 # =======================================================================
@@ -48,15 +49,9 @@ def eprint(*args, **kwargs):
 # =======================================================================
 
 
-def writeln(x=""):
+def writeln(x: object = "") -> None:
     """Write x and an end-of-line mark to standard output."""
-    if sys.hexversion < 0x03000000:
-        print("Error: Python 3 is required.", file=sys.stderr)
-        sys.exit(1)
-        # x = unicode(x)
-        # x = x.encode("utf-8")
-    else:
-        x = str(x)
+    x = str(x)
     sys.stdout.write(x)
     sys.stdout.write("\n")
     sys.stdout.flush()
@@ -65,15 +60,9 @@ def writeln(x=""):
 # -----------------------------------------------------------------------
 
 
-def write(x=""):
+def write(x: object = "") -> None:
     """Write x to standard output."""
-    if sys.hexversion < 0x03000000:
-        print("Error: Python 3 is required.", file=sys.stderr)
-        sys.exit(1)
-        # x = unicode(x)
-        # x = x.encode("utf-8")
-    else:
-        x = str(x)
+    x = str(x)
     sys.stdout.write(x)
     sys.stdout.flush()
 
@@ -81,18 +70,13 @@ def write(x=""):
 # -----------------------------------------------------------------------
 
 
-def writef(fmt, *args):
+def writef(fmt: str, *args: object) -> None:
     """Write each element of args to standard output.
 
     Use the format specified by string fmt.
 
     """
     x = fmt % args
-    if sys.hexversion < 0x03000000:
-        print("Error: Python 3 is required.", file=sys.stderr)
-        sys.exit(1)
-        # x = unicode(x)
-        # x = x.encode("utf-8")
     sys.stdout.write(x)
     sys.stdout.flush()
 
@@ -106,7 +90,7 @@ _buffer = ""
 # -----------------------------------------------------------------------
 
 
-def _readRegExp(regExp):
+def _readRegExp(regExp: str) -> str:
     """Discard leading white space characters from standard input.
 
     Then read from standard input and return a string matching regular
@@ -130,7 +114,7 @@ def _readRegExp(regExp):
 # -----------------------------------------------------------------------
 
 
-def isEmpty():
+def isEmpty() -> bool:
     """Return True if no non-whitespace characters remain in standard input.
 
     Otherwise return False.
@@ -139,8 +123,6 @@ def isEmpty():
     global _buffer
     while _buffer.strip() == "":
         line = sys.stdin.readline()
-        if sys.hexversion < 0x03000000:
-            line = line.decode("utf-8")
         if line == "":
             return True
         _buffer += line
@@ -150,7 +132,7 @@ def isEmpty():
 # -----------------------------------------------------------------------
 
 
-def readInt():
+def readInt() -> int:
     """Discard leading white space characters from standard input.
 
     Then read from standard input a sequence of characters comprising an
@@ -182,7 +164,7 @@ def readInt():
 # -----------------------------------------------------------------------
 
 
-def readAllInts():
+def readAllInts() -> list[int]:
     """Read all remaining strings from standard input, convert each to an int,
     and return those ints in an array.
 
@@ -201,7 +183,7 @@ def readAllInts():
 # -----------------------------------------------------------------------
 
 
-def readFloat():
+def readFloat() -> float:
     """Discard leading white space characters from standard input.
 
     Then read from standard input a sequence of characters comprising a
@@ -218,7 +200,7 @@ def readFloat():
 # -----------------------------------------------------------------------
 
 
-def readAllFloats():
+def readAllFloats() -> list[float]:
     """Read all remaining strings from standard input, convert each to a float,
     and return those floats in an array.
 
@@ -237,7 +219,7 @@ def readAllFloats():
 # -----------------------------------------------------------------------
 
 
-def readBool():
+def readBool() -> bool:
     """Discard leading white space characters from standard input. Then read
     from standard input a sequence of characters comprising a bool. Convert the
     sequence of characters to a bool, and return the bool.  Raise an EOFError
@@ -261,7 +243,7 @@ def readBool():
 # -----------------------------------------------------------------------
 
 
-def readAllBools():
+def readAllBools() -> list[bool]:
     """Read all remaining strings from standard input, convert each to a bool,
     and return those bools in an array.
 
@@ -280,7 +262,7 @@ def readAllBools():
 # -----------------------------------------------------------------------
 
 
-def readString():
+def readString() -> str:
     """Discard leading white space characters from standard input.
 
     Then read from standard input a sequence of characters comprising a
@@ -295,7 +277,7 @@ def readString():
 # -----------------------------------------------------------------------
 
 
-def readAllStrings():
+def readAllStrings() -> list[str]:
     """Read all remaining strings from standard input, and return them in an
     array."""
     strings = []
@@ -308,7 +290,7 @@ def readAllStrings():
 # -----------------------------------------------------------------------
 
 
-def hasNextLine():
+def hasNextLine() -> bool:
     """Return True if standard input has a next line.
 
     Otherwise return False.
@@ -319,8 +301,6 @@ def hasNextLine():
         return True
     else:
         _buffer = sys.stdin.readline()
-        if sys.hexversion < 0x03000000:
-            _buffer = _buffer.decode("utf-8")
         if _buffer == "":
             return False
         return True
@@ -329,7 +309,7 @@ def hasNextLine():
 # -----------------------------------------------------------------------
 
 
-def readLine():
+def readLine() -> str:
     """Read and return as a string the next line of standard input.
 
     Raise an EOFError is there is no next line.
@@ -346,7 +326,7 @@ def readLine():
 # -----------------------------------------------------------------------
 
 
-def readAllLines():
+def readAllLines() -> list[str]:
     """Read all remaining lines from standard input, and return them as strings
     in an array."""
     lines = []
@@ -359,14 +339,12 @@ def readAllLines():
 # -----------------------------------------------------------------------
 
 
-def readAll():
+def readAll() -> str:
     """Read and return as a string all remaining lines of standard input."""
     global _buffer
     s = _buffer
     _buffer = ""
     for line in sys.stdin:
-        if sys.hexversion < 0x03000000:
-            line = line.decode("utf-8")
         s += line
     return s
 
@@ -376,7 +354,7 @@ def readAll():
 # =======================================================================
 
 
-def _testWrite():
+def _testWrite() -> None:
     writeln()
     writeln("string")
     writeln(123456)
@@ -395,7 +373,7 @@ def _testWrite():
 # -----------------------------------------------------------------------
 
 
-def _main():
+def _main() -> None:
     """For testing.
 
     The command-line argument should be the name of the function that

@@ -12,13 +12,13 @@ by Robert Sedgewick and Kevin Wayne.
 cutoff = 15
 
 
-# compare characters at position d
-def _less(a, b, d):
-    return a[d] < b[d]
+# compare characters at position d onwards
+def _less(a: str, b: str, d: int) -> bool:
+    return a[d:] < b[d:]
 
 
 # insertion sort a[lo..hi], starting at dth character
-def _insertion(a, lo, hi, d):
+def _insertion(a: list[str], lo: int, hi: int, d: int) -> None:
     for i in range(lo, hi + 1):
         j = i
         while j > lo and _less(a[j], a[j - 1], d):
@@ -27,14 +27,14 @@ def _insertion(a, lo, hi, d):
 
 
 # sort from a[lo] to a[hi], starting at the dth character
-def _sort(a, lo, hi, d, aux, radix):
+def _sort(a: list[str], lo: int, hi: int, d: int, aux: list[str | None], radix: int) -> None:
     if hi <= lo + cutoff:
         _insertion(a, lo, hi, d)
         return
 
     # compute frequency counts
     count = [0] * (radix + 2)
-    for i in range(hi + 1):
+    for i in range(lo, hi + 1):
         ch = ord(a[i][d])  # get number representation of character
         count[ch + 2] += 1
 
@@ -43,21 +43,23 @@ def _sort(a, lo, hi, d, aux, radix):
         count[r + 1] += count[r]
 
     # move data
-    for i in range(hi + 1):
+    for i in range(lo, hi + 1):
         ch = ord(a[i][d])
         aux[count[ch + 1]] = a[i]
         count[ch + 1] += 1
 
     # copy back
-    for i in range(hi + 1):
-        a[i] = aux[i - lo]
+    for i in range(lo, hi + 1):
+        val = aux[i - lo]
+        assert val is not None
+        a[i] = val
 
     # recursively sort for each character (excludes sentinel -1)
     for r in range(radix):
         _sort(a, lo + count[r], lo + count[r + 1] - 1, d + 1, aux, radix)
 
 
-def sort(a, radix=256):
+def sort(a: list[str], radix: int = 256) -> None:
     """Rearranges the array of 32-bit integers in ascending order. Currently
     assumes that the integers are nonnegative.
 
@@ -65,7 +67,7 @@ def sort(a, radix=256):
 
     """
     n = len(a)
-    aux = [None] * n
+    aux: list[str | None] = [None] * n
     _sort(a, 0, n - 1, 0, aux, radix)
 
 
@@ -77,7 +79,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     a = stdio.readAllStrings()

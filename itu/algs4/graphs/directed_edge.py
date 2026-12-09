@@ -17,7 +17,7 @@ class DirectedEdge:
 
     """
 
-    def __init__(self, v, w, weight):
+    def __init__(self, v: int, w: int, weight: float) -> None:
         """Initializes a directed edge from vertex v to vertex w with the given
         weight.
 
@@ -38,7 +38,7 @@ class DirectedEdge:
         self._w = w
         self._weight = weight
 
-    def from_vertex(self):
+    def from_vertex(self) -> int:
         """Returns the tail vertex of the directed edge.
 
         :return: the tail vertex of the directed edge
@@ -47,7 +47,7 @@ class DirectedEdge:
         """
         return self._v
 
-    def to_vertex(self):
+    def to_vertex(self) -> int:
         """Returns the head vertex of the directed edge.
 
         :return: the head vertex of the directed edge
@@ -56,7 +56,7 @@ class DirectedEdge:
         """
         return self._w
 
-    def weight(self):
+    def weight(self) -> float:
         """Returns the weight of the directed edge.
 
         :return: the weight of the directed edge
@@ -65,17 +65,17 @@ class DirectedEdge:
         """
         return self._weight
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Returns a string representation of the directed edge.
 
         :return: a string representation of the directed edge
         :rtype: str
 
         """
-        return "{}->{} {:5.2f}".format(self._v, self._w, self._weight)
+        return f"{self._v}->{self._w} {self._weight:5.2f}"
 
 
-def main():
+def main() -> None:
     """Creates a directed edge and prints it.
 
     :return:

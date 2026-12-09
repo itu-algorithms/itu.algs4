@@ -8,15 +8,15 @@ from itu.algs4.stdlib import stdio
 
 # is this really useful??
 try:
-    q = Queue()
-    q.enqueue(1)
+    q: Queue[str] = Queue()
+    q.enqueue("")
 except AttributeError:
     print("ERROR - Could not import itu.algs4 queue")
     sys.exit(1)
 
-# Execution:    python lookup_index.py movies.txt "/"
+# Execution:    uv run lookup_index.py movies.txt "/"
 # Dependencies: queue.py stdio.py
-# % python lookup_index.py aminoI.csv ","
+# % uv run lookup_index.py aminoI.csv ","
 # Serine
 #   TCT
 #   TCA
@@ -26,7 +26,7 @@ except AttributeError:
 # TCG
 #   Serine
 #
-# % python lookup_index.py movies.txt "/"
+# % uv run lookup_index.py movies.txt "/"
 # Bacon, Kevin
 #   Animal House (1978)
 #   Apollo 13 (1995)
@@ -51,9 +51,9 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     filename = args[0]
     separator = args[1]
-    file = open(filename, "r")
-    st = {}
-    ts = {}
+    file = open(filename)
+    st: dict[str, Queue[str]] = {}
+    ts: dict[str, Queue[str]] = {}
 
     line = file.readline()
     while line:
@@ -65,8 +65,8 @@ if __name__ == "__main__":
                 st[key] = Queue()
             if val not in ts:
                 ts[val] = Queue()
-            st.get(key).enqueue(val)
-            ts.get(val).enqueue(key)
+            st[key].enqueue(val)
+            ts[val].enqueue(key)
         line = file.readline()
     print("Done indexing")
 
@@ -74,10 +74,10 @@ if __name__ == "__main__":
     while not stdio.isEmpty():
         query = stdio.readLine()
         if query in st:
-            for vals in st.get(query):
+            for vals in st[query]:
                 print("  " + vals)
         if query in ts:
-            for keys in ts.get(query):
+            for keys in ts[query]:
                 print("  " + keys)
 
     file.close()

@@ -2,8 +2,23 @@
 # see README.md for details
 # This is python3
 
+from __future__ import annotations
 
-class SequentialSearchST:
+from collections.abc import Generator
+from typing import Generic, TypeVar
+
+K = TypeVar("K")
+V = TypeVar("V")
+
+
+class _SequentialSearchNode(Generic[K, V]):
+    def __init__(self, key: K, val: V, next: _SequentialSearchNode[K, V] | None) -> None:
+        self.key: K = key
+        self.val: V = val
+        self.next: _SequentialSearchNode[K, V] | None = next
+
+
+class SequentialSearchST(Generic[K, V]):
     """The  SequentialSearchST class represents an (unordered) symbol table of
     generic key-value pairs. It supports the usual put, get, contains, delete,
     size, and is-empty methods. It also provides a keys method for iterating
@@ -24,19 +39,14 @@ class SequentialSearchST:
 
     """
 
-    class Node:
-        # a helper linked list data type
-        def __init__(self, key, val, next):
-            self.key = key
-            self.val = val
-            self.next = next
+    Node = _SequentialSearchNode
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initializes an empty symbol table."""
-        self._n = 0  # number of key-value pairs
-        self._first = None  # the linked list of key-value pairs
+        self._n: int = 0
+        self._first: _SequentialSearchNode[K, V] | None = None
 
-    def size(self):
+    def size(self) -> int:
         """Returns the number of key-value pairs in this symbol table.
 
         :returns: the number of key-value pairs in this symbol table
@@ -44,10 +54,10 @@ class SequentialSearchST:
         """
         return self._n
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.size()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """Returns true if this symbol table is empty.
 
         :returns:  true if this symbol table is empty
@@ -56,10 +66,10 @@ class SequentialSearchST:
         """
         return self.size() == 0
 
-    def contains(self, key):
+    def contains(self, key: K) -> bool:
         """Returns true if this symbol table contains the specified key.
 
-        :param  key the key
+        :param key: the key
         :returns: true if this symbol table contains key
                   false otherwise
         :raises ValueError: if key is None
@@ -69,7 +79,7 @@ class SequentialSearchST:
             raise ValueError("argument to contains() is None")
         return self.get(key) is not None
 
-    def get(self, key):
+    def get(self, key: K) -> V | None:
         """Returns the value associated with the given key in this symbol
         table.
 
@@ -88,7 +98,7 @@ class SequentialSearchST:
             x = x.next
         return None
 
-    def put(self, key, val):
+    def put(self, key: K, val: V | None) -> None:
         """Inserts the specified key-value pair into the symbol table,
         overwriting the old value with the new value if the symbol table
         already contains the specified key. Deletes the specified key (and its
@@ -116,7 +126,7 @@ class SequentialSearchST:
         self._first = self.Node(key, val, self._first)
         self._n += 1
 
-    def delete(self, key):
+    def delete(self, key: K) -> None:
         """Removes the specified key and its associated value from this symbol
         table (if the key is in this symbol table).
 
@@ -128,7 +138,9 @@ class SequentialSearchST:
             raise ValueError("argument to delete() is None")
         self._first = self._delete(self._first, key)
 
-    def _delete(self, x, key):
+    def _delete(
+        self, x: _SequentialSearchNode[K, V] | None, key: K
+    ) -> _SequentialSearchNode[K, V] | None:
         # delete key in linked list beginning at Node x
         # warning: function call stack too large if table is large
         if x is None:
@@ -140,7 +152,7 @@ class SequentialSearchST:
         x.next = self._delete(x.next, key)
         return x
 
-    def keys(self):
+    def keys(self) -> Generator[K, None, None]:
         """Returns all keys in the symbol table as an  Iterable. To iterate
         over all of the keys in the symbol table named  st, use the foreach
         notation: for Key key in st.keys().
@@ -157,7 +169,7 @@ class SequentialSearchST:
 if __name__ == "__main__":
     from itu.algs4.stdlib import stdio
 
-    st = SequentialSearchST()
+    st: SequentialSearchST[str, int] = SequentialSearchST()
     i = 0
     while not stdio.isEmpty():
         key = stdio.readString()

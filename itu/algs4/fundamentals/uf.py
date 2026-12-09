@@ -10,12 +10,14 @@ of components.
 
 The union-find data type models connectivity among a set of n sites, named 0
 through n-1. The is-connected-to relation must be an equivalence relation:
-    * Reflexive: p is connected to p.
-    * Symmetric: If p is connected to q, then q is connected to p.
-    * Transitive: If p is connected to q and q is connected to r, then
-                       p is connected to r.
+
+* Reflexive: p is connected to p.
+* Symmetric: If p is connected to q, then q is connected to p.
+* Transitive: If p is connected to q and q is connected to r, then
+  p is connected to r.
 
 """
+
 import sys
 
 from itu.algs4.stdlib import stdio
@@ -32,7 +34,8 @@ class UF:
     and the count operation takes constant time. Moreover, the amortized time per union,
     find, and connected operation has inverse Ackermann complexity.
 
-    For additional documentation, see Section 1.5 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 1.5 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
     """
 
     def __init__(self, n: int) -> None:
@@ -50,7 +53,7 @@ class UF:
         # validate that p is a valid index
         n = len(self._parent)
         if p < 0 or p >= n:
-            raise ValueError("index {} is not between 0 and {}".format(p, n - 1))
+            raise ValueError(f"index {p} is not between 0 and {n - 1}")
 
     def union(self, p: int, q: int) -> None:
         """Merges the component containing site p with the component containing
@@ -86,9 +89,7 @@ class UF:
         """
         self._validate(p)
         while p != self._parent[p]:
-            self._parent[p] = self._parent[
-                self._parent[p]
-            ]  # path compression by halving
+            self._parent[p] = self._parent[self._parent[p]]  # path compression by halving
             p = self._parent[p]
         return p
 
@@ -116,7 +117,8 @@ class QuickUnionUF:
     (in the worst case) and the count operation takes constant time. For alternate implementations
     of the same API, see UF, QuickFindUF, and WeightedQuickUnionUF.
 
-    For additional documentation, see Section 1.5 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 1.5 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
     """
 
     def __init__(self, n: int) -> None:
@@ -133,7 +135,7 @@ class QuickUnionUF:
         # validate that p is a valid index
         n = len(self._parent)
         if p < 0 or p >= n:
-            raise ValueError("index {} is not between 0 and {}".format(p, n - 1))
+            raise ValueError(f"index {p} is not between 0 and {n - 1}")
 
     def union(self, p: int, q: int) -> None:
         """Merges the component containing site p with the component containing
@@ -190,7 +192,8 @@ class WeightedQuickUnionUF:
     takes constant time. For alternate implementations of the same API, see UF, QuickFindUF,
     and QuickUnionUF.
 
-    For additional documentation, see Section 1.5 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 1.5 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
     """
 
     def __init__(self, n: int) -> None:
@@ -208,7 +211,7 @@ class WeightedQuickUnionUF:
         # validate that p is a valid index
         n = len(self._parent)
         if p < 0 or p >= n:
-            raise ValueError("index {} is not between 0 and {}".format(p, n - 1))
+            raise ValueError(f"index {p} is not between 0 and {n - 1}")
 
     def union(self, p: int, q: int) -> None:
         """Merges the component containing site p with the component containing
@@ -266,11 +269,13 @@ class QuickFindUF:
     This is an implementation of the union-find data structure - see module documentation for
     more info.
 
-    This implementation uses quick find. Initializing a data structure with n sites takes linear time.
+    This implementation uses quick find. Initializing a data structure with n sites takes linear
+    time.
     Afterwards, the find, connected, and count operations take constant time but the union operation
     takes linear time.
 
-    For additional documentation, see Section 1.5 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 1.5 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
     """
 
     def __init__(self, n: int) -> None:
@@ -287,7 +292,7 @@ class QuickFindUF:
         # validate that p is a valid index
         n = len(self._id)
         if p < 0 or p >= n:
-            raise ValueError("index {} is not between 0 and {}".format(p, n - 1))
+            raise ValueError(f"index {p} is not between 0 and {n - 1}")
 
     def union(self, p: int, q: int) -> None:
         """Merges the component containing site p with the component containing
@@ -335,7 +340,7 @@ class QuickFindUF:
         self._validate(q)
         return self._id[p] == self._id[q]
 
-    def count(self):
+    def count(self) -> int:
         return self._count
 
 
@@ -348,7 +353,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
     n = stdio.readInt()
     uf = UF(n)
@@ -358,5 +363,5 @@ if __name__ == "__main__":
         if uf.connected(p, q):
             continue
         uf.union(p, q)
-        print("{} {}".format(p, q))
-    print("number of components: {}".format(uf.count()))
+        print(f"{p} {q}")
+    print(f"number of components: {uf.count()}")

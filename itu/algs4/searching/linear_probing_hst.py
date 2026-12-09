@@ -3,9 +3,13 @@
 # This is python3
 
 import sys
+from typing import Generic, TypeVar
+
+K = TypeVar("K")
+V = TypeVar("V")
 
 
-class LinearProbingHashST:
+class LinearProbingHashST(Generic[K, V]):
     """The LinearProbingHashST class represents a symbol table of dynamic key-
     value pairs. It supports the usual put, get, contains, delete, size, and is-
     empty methods. It also provides a key_list method for iterating over all of
@@ -24,7 +28,7 @@ class LinearProbingHashST:
 
     """
 
-    def __init__(self, capacity=4):
+    def __init__(self, capacity: int = 4) -> None:
         """Initializes an empty symbol table with the specified initial capacity. If
         no capacity is specified, it defaults to 4.
 
@@ -33,10 +37,10 @@ class LinearProbingHashST:
         """
         self.m = capacity
         self.n = 0
-        self.keys = [None for i in range(0, self.m)]
-        self.values = [None for i in range(0, self.m)]
+        self.keys: list[K | None] = [None for _ in range(0, self.m)]
+        self.values: list[V | None] = [None for _ in range(0, self.m)]
 
-    def size(self):
+    def size(self) -> int:
         """Returns the number of key-value pairs in this symbol table.
 
         :returns: the number of key-value pairs in this symbol table.
@@ -44,10 +48,10 @@ class LinearProbingHashST:
         """
         return self.n
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.size()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """Returns True if this symbol table is empty.
 
         :returns: True if this symbol table is empty;
@@ -56,7 +60,7 @@ class LinearProbingHashST:
         """
         return self.n == 0
 
-    def contains(self, key):
+    def contains(self, key: K) -> bool:
         """Returns True if this symbol table contains the specified key.
 
         :param key: the key
@@ -69,21 +73,22 @@ class LinearProbingHashST:
             raise ValueError("argument to contains() is None")
         return self.get(key) is not None
 
-    def _hash(self, key):
+    def _hash(self, key: K) -> int:
         # Hash value between 0 and M-1
         return (hash(key) & 0x7FFFFFFF) % self.m
 
-    def _resize(self, capacity):
+    def _resize(self, capacity: int) -> None:
         # Resizes the hash table to the given capacity by re-hashing all of the keys
-        temp = LinearProbingHashST(capacity)
+        temp: LinearProbingHashST[K, V] = LinearProbingHashST(capacity)
         for i in range(0, self.m):
-            if self.keys[i] is not None:
-                temp.put(self.keys[i], self.values[i])
+            key = self.keys[i]
+            if key is not None:
+                temp.put(key, self.values[i])
         self.keys = temp.keys
         self.values = temp.values
         self.m = temp.m
 
-    def put(self, key, value):
+    def put(self, key: K, value: V | None) -> None:
         """Inserts the specified key-value paur into the symbol table, overwriting
         the old value with the new value if the symbol table already contains the
         specified key. Deletes the specified key (and its associated value) from this
@@ -113,7 +118,7 @@ class LinearProbingHashST:
         self.values[i] = value
         self.n += 1
 
-    def get(self, key):
+    def get(self, key: K) -> V | None:
         """Returns the value associated with the specified key.
 
         :param key: the key
@@ -131,7 +136,7 @@ class LinearProbingHashST:
             i = (i + 1) % self.m
         return None
 
-    def delete(self, key):
+    def delete(self, key: K) -> None:
         """Removes the specified key and its associated value from this symbol table
         (if the key is in this symbol table).
 
@@ -155,6 +160,7 @@ class LinearProbingHashST:
         while self.keys[i] is not None:
             # Delete keys[i] and values[i] and reinsert
             keyToRehash = self.keys[i]
+            assert keyToRehash is not None
             valueToReash = self.values[i]
             self.keys[i] = None
             self.values[i] = None
@@ -169,45 +175,44 @@ class LinearProbingHashST:
 
         assert self._check()
 
-    def key_list(self):
+    def key_list(self) -> list[K]:
         """
         Returns the keys in the symbol table as an iterable
         :returns: A list containing all keys
         """
-        keys = []
+        keys: list[K] = []
         for i in range(0, self.m):
-            if self.keys[i] is not None:
-                keys.append(self.keys[i])
+            key = self.keys[i]
+            if key is not None:
+                keys.append(key)
         return keys
 
-    def _check(self):
+    def _check(self) -> bool:
         # Integrity check - don't check after each put() because
         # integrity is not maintained during delete()
         if self.m < 2 * self.n:
-            print("Hash table size m = {}; List size n = {}".format(self.m, self.n))
+            print(f"Hash table size m = {self.m}; List size n = {self.n}")
             return False
         for i in range(0, self.m):
-            if self.keys[i] is None:
+            key = self.keys[i]
+            if key is None:
                 continue
-            elif self.get(self.keys[i]) != self.values[i]:
-                print(
-                    "get[{}] = {}; values[i] = {}".format(
-                        self.keys[i], self.get(self.keys[i]), self.values[i]
-                    )
-                )
+            val = self.values[i]
+            if self.get(key) != val:
+                print(f"get[{key}] = {self.get(key)}; values[i] = {val}")
                 return False
         return True
 
 
-def main():
+def main() -> None:
     """Unit tests the LinearProbingHashST data type."""
-    st = LinearProbingHashST()
+    st: LinearProbingHashST[str, int] = LinearProbingHashST()
     i = 1
     for key in sys.argv[1:]:
         st.put(key, i)
         i += 1
     for key in st.key_list():
-        print("{} {}".format(key, st.get(key)))
+        print(f"{key} {st.get(key)}")
 
 
 if __name__ == "__main__":

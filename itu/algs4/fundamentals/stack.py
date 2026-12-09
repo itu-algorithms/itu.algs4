@@ -2,16 +2,19 @@
 # See README.md for details
 # Python 3
 
-from typing import Generic, Iterator, List, Optional, TypeVar
+from collections.abc import Iterator
+from typing import Generic, TypeVar
+
+from itu.algs4.errors import NoSuchElementException
 
 T = TypeVar("T")
 
 
 class Node(Generic[T]):
     # helper linked list class
-    def __init__(self):
-        self.item: T = None
-        self.next: Optional[Node] = None
+    def __init__(self) -> None:
+        self.item: T | None = None
+        self.next: Node[T] | None = None
 
 
 class Stack(Generic[T]):
@@ -31,7 +34,7 @@ class Stack(Generic[T]):
 
     def __init__(self) -> None:
         """Initializes an empty stack."""
-        self._first: Optional[Node[T]] = None
+        self._first: Node[T] | None = None
         self._n: int = 0
 
     def is_empty(self) -> bool:
@@ -69,11 +72,11 @@ class Stack(Generic[T]):
         """Removes and returns the item most recently added to this stack.
 
         :returns: the item most recently added
-        :raises ValueError: if this stack is empty
+        :raises NoSuchElementException: if this stack is empty
 
         """
         if self.is_empty():
-            raise ValueError("Stack underflow")
+            raise NoSuchElementException("Stack underflow")
         assert self._first is not None
         item = self._first.item
         assert item is not None
@@ -86,11 +89,11 @@ class Stack(Generic[T]):
         stack.
 
         :returns: the item most recently added to this stack
-        :raises ValueError: if this stack is empty
+        :raises NoSuchElementException: if this stack is empty
 
         """
         if self.is_empty():
-            raise ValueError("Stack underflow")
+            raise NoSuchElementException("Stack underflow")
         assert self._first is not None
         item = self._first.item
         assert item is not None
@@ -124,7 +127,7 @@ class Stack(Generic[T]):
 
 class FixedCapacityStack(Generic[T]):
     def __init__(self, capacity: int):
-        self.a: List[Optional[T]] = [None] * capacity
+        self.a: list[T | None] = [None] * capacity
         self.n: int = 0
 
     def is_empty(self) -> bool:
@@ -136,11 +139,13 @@ class FixedCapacityStack(Generic[T]):
     def __len__(self) -> int:
         return self.size()
 
-    def push(self, item: T):
+    def push(self, item: T) -> None:
         self.a[self.n] = item
         self.n += 1
 
     def pop(self) -> T:
+        if self.is_empty():
+            raise NoSuchElementException("Stack underflow")
         self.n -= 1
         item = self.a[self.n]
         assert item is not None
@@ -149,7 +154,7 @@ class FixedCapacityStack(Generic[T]):
 
 class ResizingArrayStack(Generic[T]):
     def __init__(self) -> None:
-        self.a: List[Optional[T]] = [None]
+        self.a: list[T | None] = [None]
         self.n: int = 0
 
     def is_empty(self) -> bool:
@@ -162,7 +167,7 @@ class ResizingArrayStack(Generic[T]):
         return self.size()
 
     def resize(self, capacity: int) -> None:
-        temp: List[Optional[T]] = [None] * capacity
+        temp: list[T | None] = [None] * capacity
         for i in range(self.n):
             temp[i] = self.a[i]
         self.a = temp
@@ -174,6 +179,8 @@ class ResizingArrayStack(Generic[T]):
         self.n += 1
 
     def pop(self) -> T:
+        if self.is_empty():
+            raise NoSuchElementException("Stack underflow")
         self.n -= 1
         item = self.a[self.n]
         self.a[self.n] = None

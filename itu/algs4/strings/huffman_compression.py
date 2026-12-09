@@ -9,6 +9,9 @@ For additional documentation, see Section 5.5 of Algorithms, 4th
 edtition by Robert Sedgewick and Kevin Wayne.
 
 """
+
+from __future__ import annotations
+
 import sys
 
 from itu.algs4.sorting.min_pq import MinPQ
@@ -19,23 +22,32 @@ _R = 256
 
 
 class _Node:
-    def __init__(self, ch, freq, left, right):
+    def __init__(self, ch: str, freq: int, left: _Node | None, right: _Node | None) -> None:
         self.ch = ch
         self.freq = freq
         self.left = left
         self.right = right
 
-    def is_leaf(self):
+    def is_leaf(self) -> bool:
         left = self.left
         right = self.right
-        assert left is None and right is None or left is not None and right is not None
+        assert (left is None and right is None) or (left is not None and right is not None)
         return left is None and right is None
 
-    def __gt__(self, that):
+    def __lt__(self, that: _Node) -> bool:
+        return self.freq < that.freq
+
+    def __le__(self, that: _Node) -> bool:
+        return self.freq <= that.freq
+
+    def __gt__(self, that: _Node) -> bool:
         return self.freq > that.freq
 
+    def __ge__(self, that: _Node) -> bool:
+        return self.freq >= that.freq
 
-def compress():
+
+def compress() -> None:
     """Reads a sequence of 8-bit bytes from standard input; compresses them using
     Huffman codes with an 8-bit alphabet; and writes the results to standard
     input."""
@@ -47,7 +59,7 @@ def compress():
     # Build Huffman trie
     root = _build_trie(freq)
     # Build code table
-    st = [None for i in range(0, _R)]
+    st: list[str | None] = [None for i in range(0, _R)]
     _build_code(st, root, "")
     # Print trie for decoder
     _write_trie(root)
@@ -56,6 +68,7 @@ def compress():
     # Use Huffman code to encode input
     for i in range(0, len(s)):
         code = st[ord(s[i])]
+        assert code is not None
         for j in range(0, len(code)):
             if code[j] == "0":
                 BinaryStdOut.write_bool(False)
@@ -67,8 +80,8 @@ def compress():
 
 
 # Build the Huffman trie given frequencies
-def _build_trie(freq):
-    pq = MinPQ()
+def _build_trie(freq: list[int]) -> _Node:
+    pq: MinPQ[_Node] = MinPQ()
     for i in range(0, _R):
         if freq[i] > 0:
             pq.insert(_Node(chr(i), freq[i], None, None))
@@ -88,26 +101,28 @@ def _build_trie(freq):
 
 
 # Write bitstring-encoded trie to standard output
-def _write_trie(x):
+def _write_trie(x: _Node) -> None:
     if x.is_leaf():
         BinaryStdOut.write_bool(True)
         BinaryStdOut.write_char(x.ch)
         return
     BinaryStdOut.write_bool(False)
+    assert x.left is not None and x.right is not None
     _write_trie(x.left)
     _write_trie(x.right)
 
 
 # Make a lookup table from symbols and their encodings
-def _build_code(st, x, s):
+def _build_code(st: list[str | None], x: _Node, s: str) -> None:
     if not x.is_leaf():
+        assert x.left is not None and x.right is not None
         _build_code(st, x.left, s + "0")
         _build_code(st, x.right, s + "1")
     else:
         st[ord(x.ch)] = s
 
 
-def expand():
+def expand() -> None:
     """Reads a sequence of bits that represents a Huffman-compressed message from
     standard input; expands them; and writes the results to standard output."""
     BinaryStdIn.is_empty()
@@ -118,14 +133,16 @@ def expand():
         while not x.is_leaf():
             bit = BinaryStdIn.read_bool()
             if bit:
+                assert x.right is not None
                 x = x.right
             else:
+                assert x.left is not None
                 x = x.left
         BinaryStdOut.write_char(x.ch)
     BinaryStdOut.close()
 
 
-def _read_trie():
+def _read_trie() -> _Node:
     isLeaf = BinaryStdIn.read_bool()
     if isLeaf:
         return _Node(BinaryStdIn.read_char(), -1, None, None)
@@ -133,8 +150,8 @@ def _read_trie():
         return _Node("\0", -1, _read_trie(), _read_trie())
 
 
-def main():
-    """Sample client that calss compress() if the command-line argument is "-",
+def main() -> None:
+    """Sample client that calls compress() if the command-line argument is "-",
     and expand() if it is "+"."""
     if sys.argv[1] == "-":
         compress()

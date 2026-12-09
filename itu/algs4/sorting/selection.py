@@ -1,4 +1,10 @@
+from typing import TypeVar
+
+from itu.algs4._types import Comparable
 from itu.algs4.stdlib import stdio
+
+T = TypeVar("T", bound=Comparable)
+U = TypeVar("U")
 
 # Created for BADS 2018
 # see README.md for details
@@ -10,7 +16,7 @@ array using selection sort.
 """
 
 
-def sort(a):
+def sort(a: list[T]) -> None:
     """Rearranges the array in ascending order, using the natural order.
 
     :param a: the array to be sorted
@@ -25,7 +31,7 @@ def sort(a):
         _exch(a, i, _min)
 
 
-def _exch(a, i, j):
+def _exch(a: list[T], i: int, j: int) -> None:
     """Exchanges the the items at index i and j.
 
     :param a: the array to be sorted
@@ -36,7 +42,7 @@ def _exch(a, i, j):
     a[i], a[j] = a[j], a[i]
 
 
-def _show(a):
+def _show(a: list[U]) -> None:
     """Prints the content of the array.
 
     :param a: The array to be shown
@@ -46,7 +52,7 @@ def _show(a):
         print(a[i])
 
 
-def main():
+def main() -> None:
     """Reads strings from stdin, sorts them, and prints the result to
     stdout."""
     a = stdio.readAllStrings()

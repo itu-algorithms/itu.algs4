@@ -1,8 +1,6 @@
-from abc import abstractmethod
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
-from typing_extensions import Protocol
-
+from .._types import Comparable
 from ..errors.errors import IllegalArgumentException, NoSuchElementException
 from ..fundamentals.queue import Queue
 
@@ -13,17 +11,8 @@ from ..fundamentals.queue import Queue
 # Typing ---
 
 
-Key = TypeVar("Key", bound="Comparable")
+Key = TypeVar("Key", bound=Comparable)
 Val = TypeVar("Val")
-
-
-class Comparable(Protocol):
-    @abstractmethod
-    def __lt__(self: Key, other: Key) -> bool:
-        pass
-
-    def __le__(self: Key, other: Key) -> bool:
-        return self < other or self == other
 
 
 # ---
@@ -40,8 +29,8 @@ class Node(Generic[Key, Val]):
         """
         self.key: Key = key
         self.val: Val = val
-        self.left: Optional[Node[Key, Val]] = None
-        self.right: Optional[Node[Key, Val]] = None
+        self.left: Node[Key, Val] | None = None
+        self.right: Node[Key, Val] | None = None
         self.size: int = size
         self.color: bool = color
 
@@ -73,7 +62,7 @@ class RedBlackBST(Generic[Key, Val]):
 
     def __init__(self) -> None:
         """Initializes an empty symbol table."""
-        self._root: Optional[Node[Key, Val]] = None
+        self._root: Node[Key, Val] | None = None
 
     def put(self, key: Key, val: Val) -> None:
         """Inserts the specified key-value pair into the symbol table,
@@ -97,7 +86,7 @@ class RedBlackBST(Generic[Key, Val]):
         self._root = self._put(self._root, key, val)
         self._root.color = RedBlackBST.BLACK
 
-    def _put(self, h: Optional[Node[Key, Val]], key: Key, val: Val) -> Node[Key, Val]:
+    def _put(self, h: Node[Key, Val] | None, key: Key, val: Val) -> Node[Key, Val]:
         """Inserts the key-value pair in the subtree rooted at h.
 
         :param h: root of currently inspected subtree
@@ -130,12 +119,12 @@ class RedBlackBST(Generic[Key, Val]):
 
         return h
 
-    def get(self, key: Key) -> Optional[Val]:
+    def get(self, key: Key) -> Val | None:
         """Returns the value associated with the given key.
 
         :param key: the key
         :return: the value associated with the given key if the key is in the symbol table
-        and None if the key is not in the symbol table
+            and None if the key is not in the symbol table
         :raises IllegalArgumentException: if key is None
 
         """
@@ -145,7 +134,7 @@ class RedBlackBST(Generic[Key, Val]):
 
         return self._get(self._root, key)
 
-    def _get(self, x: Optional[Node[Key, Val]], key: Key) -> Optional[Val]:
+    def _get(self, x: Node[Key, Val] | None, key: Key) -> Val | None:
         """Returns value with the given key in subtree rooted at x. None if no
         such key.
 
@@ -179,7 +168,7 @@ class RedBlackBST(Generic[Key, Val]):
             assert self._root is not None
             self._root.color = RedBlackBST.BLACK
 
-    def _delete_min(self, h: Node[Key, Val]) -> Optional[Node[Key, Val]]:
+    def _delete_min(self, h: Node[Key, Val]) -> Node[Key, Val] | None:
         """Deletes the node with the minimum key rooted at h."""
         if h.left is None:
             return None
@@ -205,7 +194,7 @@ class RedBlackBST(Generic[Key, Val]):
             assert self._root is not None
             self._root.color = RedBlackBST.BLACK
 
-    def _delete_max(self, h: Node[Key, Val]) -> Optional[Node[Key, Val]]:
+    def _delete_max(self, h: Node[Key, Val]) -> Node[Key, Val] | None:
         """Deletes the key-value pair with the maximum key rooted at h."""
         if self._is_red(h.left):
             h = self._rotate_right(h)
@@ -238,7 +227,7 @@ class RedBlackBST(Generic[Key, Val]):
             assert self._root is not None
             self._root.color = RedBlackBST.BLACK
 
-    def _delete(self, h: Node[Key, Val], key: Key) -> Optional[Node[Key, Val]]:
+    def _delete(self, h: Node[Key, Val], key: Key) -> Node[Key, Val] | None:
         """Deletes the key-value pair with the given key rooted at h."""
         if key < h.key:
             # we assert (from delete) that key exists in h's subtree, so it must exists
@@ -277,7 +266,7 @@ class RedBlackBST(Generic[Key, Val]):
     def __len__(self) -> int:
         return self.size()
 
-    def _size(self, x: Optional[Node[Key, Val]]) -> int:
+    def _size(self, x: Node[Key, Val] | None) -> int:
         """Number of nodes in subtree rooted at x. 0 if x is None.
 
         :param x: root node of subtree
@@ -305,8 +294,8 @@ class RedBlackBST(Generic[Key, Val]):
         """
         return self._root is None
 
-    @classmethod
-    def _is_red(self, x: Optional[Node[Key, Val]]) -> bool:
+    @staticmethod
+    def _is_red(x: Node[Key, Val] | None) -> bool:
         """Is node x red?
 
         :param x: the node to check
@@ -409,7 +398,7 @@ class RedBlackBST(Generic[Key, Val]):
         """
         return self._height(self._root)
 
-    def _height(self, x: Optional[Node[Key, Val]]) -> int:
+    def _height(self, x: Node[Key, Val] | None) -> int:
         """Returns height of subtree rooted at x."""
         if x is None:
             return -1
@@ -488,9 +477,7 @@ class RedBlackBST(Generic[Key, Val]):
         self._keys(self._root, queue, lo, hi)
         return queue
 
-    def _keys(
-        self, x: Optional[Node[Key, Val]], queue: Queue[Key], lo: Key, hi: Key
-    ) -> None:
+    def _keys(self, x: Node[Key, Val] | None, queue: Queue[Key], lo: Key, hi: Key) -> None:
         """Adds the keys between lo and hi in the subtree rooted at x to the
         queue."""
         if x is None:
@@ -511,9 +498,7 @@ class RedBlackBST(Generic[Key, Val]):
 
         """
         if k < 0 or k >= self.size():
-            raise IllegalArgumentException(
-                "argument to select() is invalid: {}".format(k)
-            )
+            raise IllegalArgumentException(f"argument to select() is invalid: {k}")
         assert self._root is not None  # bc. 0 <= k < self.size()
         x = self._select(self._root, k)
         return x.key
@@ -543,7 +528,7 @@ class RedBlackBST(Generic[Key, Val]):
             raise IllegalArgumentException("argument to rank() is None")
         return self._rank(key, self._root)
 
-    def _rank(self, key: Key, x: Optional[Node[Key, Val]]) -> int:
+    def _rank(self, key: Key, x: Node[Key, Val] | None) -> int:
         """Returns the number of keys less than key in the subtree rooted at
         x."""
         if x is None:
@@ -561,14 +546,10 @@ class RedBlackBST(Generic[Key, Val]):
         :param lo: minimum endpoint
         :param hi: maximum endpoint
         :return: the number of keys in the symbol table between lo
-        (inclusive) and hi (inclusive)
+            (inclusive) and hi (inclusive)
         :raises IllegalArgumentException: if either lo or hi is None
 
         """
-        if lo is None:
-            return IllegalArgumentException("first argument to size() is None")
-        if hi is None:
-            return IllegalArgumentException("second argument to size() is None")
         if lo > hi:
             return 0
         if self.contains(hi):
@@ -595,7 +576,7 @@ class RedBlackBST(Generic[Key, Val]):
             raise NoSuchElementException("calls floor() with key < min")
         return x.key
 
-    def _floor(self, x: Optional[Node[Key, Val]], key: Key) -> Optional[Node[Key, Val]]:
+    def _floor(self, x: Node[Key, Val] | None, key: Key) -> Node[Key, Val] | None:
         """Returns the largest key in the subtree rooted at x less than or
         equal to the given key."""
         if x is None:
@@ -628,9 +609,7 @@ class RedBlackBST(Generic[Key, Val]):
             raise NoSuchElementException("calls ceiling() with key > max")
         return x.key
 
-    def _ceiling(
-        self, x: Optional[Node[Key, Val]], key: Key
-    ) -> Optional[Node[Key, Val]]:
+    def _ceiling(self, x: Node[Key, Val] | None, key: Key) -> Node[Key, Val] | None:
         """Returns the node with the smallest key in the subtree rooted at x
         greater than or equal to the given key."""
         if x is None:

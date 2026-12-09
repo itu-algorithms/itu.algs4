@@ -23,7 +23,7 @@ class DirectedDFS:
 
     """
 
-    def __init__(self, G, *s):
+    def __init__(self, G: Digraph, *s: int) -> None:
         """Computes the vertices in digraph G that are reachable from the source
         vertex s.
 
@@ -38,14 +38,14 @@ class DirectedDFS:
             self._validate_vertex(s_)
             self._dfs(G, s_)
 
-    def _dfs(self, G, v):
+    def _dfs(self, G: Digraph, v: int) -> None:
         self.reachables += 1
         self.marked[v] = True
         for w in G.adj(v):
             if not self.marked[w]:
                 self._dfs(G, w)
 
-    def is_marked(self, v):
+    def is_marked(self, v: int) -> bool:
         """Is there a directed path from the source vertex and vertex v?
 
         :param v: the vertex
@@ -55,7 +55,7 @@ class DirectedDFS:
         self._validate_vertex(v)
         return self.marked[v]
 
-    def count(self):
+    def count(self) -> int:
         """
         Returns the number of vertices reachable from the source vertex
         (or source vertices)
@@ -64,17 +64,17 @@ class DirectedDFS:
         """
         return self.reachables
 
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         # Raise a ValueError unless 0 <= v < V
         V = len(self.marked)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
-def main():
+def main() -> None:
     """Unit tests the DirectedDFS data type."""
     G = Digraph.from_stream(InStream(None))
-    sources = Bag()
+    sources: Bag[int] = Bag()
     for i in range(1, len(sys.argv)):
         s = int(sys.argv[i])
         sources.add(s)

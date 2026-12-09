@@ -26,7 +26,7 @@ class SymbolGraph:
 
     """
 
-    def __init__(self, filename, delimiter):
+    def __init__(self, filename: str, delimiter: str) -> None:
         """Initializes a graph from a file using the specified delimiter. Each
         line in the file contains the name of a vertex, followed by a list of
         the names of the vertices adjacent to that vertex, separated by the
@@ -36,7 +36,7 @@ class SymbolGraph:
         :param delimiter: the delimiter between fields
 
         """
-        self._st = BinarySearchST()  # string -> index
+        self._st: BinarySearchST[str, int] = BinarySearchST()  # string -> index
 
         # First pass builds the index by reading strings to associate
         # distinct strings with an index
@@ -50,9 +50,11 @@ class SymbolGraph:
         stdio.writef("Done reading %s\n", filename)
 
         # inverted index to get keys in an array
-        self._keys = [None] * self._st.size()  # index  -> string
+        self._keys: list[str | None] = [None] * self._st.size()  # index  -> string
         for name in self._st.keys():
-            self._keys[self._st.get(name)] = name
+            idx = self._st.get(name)
+            if idx is not None:
+                self._keys[idx] = name
 
         # second pass builds the graph by connecting first vertex on each
         # line to all others
@@ -61,20 +63,22 @@ class SymbolGraph:
         while stream.hasNextLine():
             a = stream.readLine().split(delimiter)
             v = self._st.get(a[0])
-            for i in range(1, len(a)):
-                w = self._st.get(a[i])
-                self._graph.add_edge(v, w)
+            if v is not None:
+                for i in range(1, len(a)):
+                    w = self._st.get(a[i])
+                    if w is not None:
+                        self._graph.add_edge(v, w)
 
-    def contains(self, s):
+    def contains(self, s: str) -> bool:
         """Does the graph contain the vertex named s?
 
         :param s: the name of a vertex
-        :return:s true if s is the name of a vertex, and false otherwise
+        :return: true if s is the name of a vertex, and false otherwise
 
         """
         return self._st.contains(s)
 
-    def index_of(self, s):
+    def index_of(self, s: str) -> int | None:
         """Returns the integer associated with the vertex named s.
 
         :param s: the name of a vertex
@@ -83,7 +87,7 @@ class SymbolGraph:
         """
         return self._st.get(s)
 
-    def name_of(self, v):
+    def name_of(self, v: int) -> str | None:
         """Returns the name of the vertex associated with the integer v.
 
         @param  v the integer corresponding to a vertex (between 0 and V - 1)
@@ -94,14 +98,14 @@ class SymbolGraph:
         self._validateVertex(v)
         return self._keys[v]
 
-    def graph(self):
+    def graph(self) -> Graph:
         return self._graph
 
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         # throw an IllegalArgumentException unless 0 <= v < V
         V = self._graph.V()
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":
@@ -115,7 +119,8 @@ if __name__ == "__main__":
         source = stdio.readLine()
         if sg.contains(source):
             s = sg.index_of(source)
-            for v in graph.adj(s):
-                stdio.writef("\t%s\n", sg.name_of(v))
+            if s is not None:
+                for v in graph.adj(s):
+                    stdio.writef("\t%s\n", sg.name_of(v))
         else:
             stdio.writef("input not contain '%i'", source)

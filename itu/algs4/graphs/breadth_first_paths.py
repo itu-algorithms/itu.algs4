@@ -1,11 +1,17 @@
 # Created for BADS 2018
 # see README.md for details
 # This is python3
+from __future__ import annotations
 
 import math
+from typing import TYPE_CHECKING
 
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.fundamentals.stack import Stack
+
+if TYPE_CHECKING:
+    from itu.algs4.graphs.digraph import Digraph
+    from itu.algs4.graphs.graph import Graph
 
 
 class BreadthFirstPaths:
@@ -22,7 +28,7 @@ class BreadthFirstPaths:
 
     """
 
-    def __init__(self, G, s):
+    def __init__(self, G: Graph | Digraph, s: int) -> None:
         """Computes the shortest path between the source vertex s and every
         other vertex in the graph G.
 
@@ -52,9 +58,9 @@ class BreadthFirstPaths:
     #     """
     #     pass
 
-    def _bfs(self, G, s):
+    def _bfs(self, G: Graph | Digraph, s: int) -> None:
         # breadth-first search from a single source
-        queue = Queue()
+        queue: Queue[int] = Queue()
         self._dist_to[s] = 0
         self._marked[s] = True  # Mark the source
         queue.enqueue(s)  # and put it on the queue.
@@ -72,7 +78,7 @@ class BreadthFirstPaths:
     #     # breadth-first search from multiple sources
     #     pass
 
-    def has_path_to(self, v):
+    def has_path_to(self, v: int) -> bool:
         """Is there a path between the source vertex s (or sources) and vertex
         v?
 
@@ -83,7 +89,7 @@ class BreadthFirstPaths:
         """
         return self._marked[v]
 
-    def dist_to(self, v):
+    def dist_to(self, v: int) -> float:
         """Returns the number of edges in a shortest path between the source
         vertex s (or sources) and vertex v?
 
@@ -95,7 +101,7 @@ class BreadthFirstPaths:
         self._validateVertex(v)
         return self._dist_to[v]
 
-    def path_to(self, v):
+    def path_to(self, v: int) -> Stack[int] | None:
         """Returns a shortest path between the source vertex s (or sources) and
         v, or null if no such path.
 
@@ -106,7 +112,7 @@ class BreadthFirstPaths:
         """
         if not self.has_path_to(v):
             return None
-        path = Stack()
+        path: Stack[int] = Stack()
         x = v
         while self._dist_to[x] != 0:
             path.push(x)
@@ -114,15 +120,19 @@ class BreadthFirstPaths:
         path.push(x)
         return path
 
-    def _check(self, G, s):
+    def _check(self, G: Graph | Digraph, s: int) -> bool:
         # check optimality conditions for singe source
         # check that the distance of s = 0
         if self._dist_to[s] != 0:
+            from itu.algs4.stdlib import stdio
+
             stdio.writef("distance of source %i to itself = %i\n", s, self._dist_to[s])
             return False
 
         # check that for each edge v-w dist[w] <= dist[v] + 1
         # provided v is reachable from s
+        from itu.algs4.stdlib import stdio
+
         for v in range(G.V()):
             for w in G.adj(v):
                 # if self.has_path_to(v) != self.has_path_to(w):
@@ -152,11 +162,11 @@ class BreadthFirstPaths:
 
         return True
 
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         # throw an ValueError unless 0 <= v < V
         V = len(self._marked)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
     # def _validateVertices(self, vertices):
     #     # throw an ValueError unless 0 <= v < V
@@ -164,15 +174,15 @@ class BreadthFirstPaths:
 
 
 class BreadthFirstPathsBook:
-    def __init__(self, G, s):
+    def __init__(self, G: Graph | Digraph, s: int) -> None:
         self._marked = [False] * G.V()  # Is a shortest path to this vertex known?
         self._edgeTo = [0] * G.V()  # last vertex on known path to this vertex
         self._s = s  # source
         self._bfs(G, s)
 
-    def _bfs(self, G, s):
+    def _bfs(self, G: Graph | Digraph, s: int) -> None:
         # breadth-first search from a single source
-        queue = Queue()
+        queue: Queue[int] = Queue()
         self._marked[s] = True  # Mark the source
         queue.enqueue(s)  # and put it on the queue.
         while not queue.is_empty():
@@ -183,13 +193,13 @@ class BreadthFirstPathsBook:
                     self._marked[w] = True  # mark it because path is known,
                     queue.enqueue(w)  # and add it to the queue.
 
-    def has_path_to(self, v):
+    def has_path_to(self, v: int) -> bool:
         return self._marked[v]
 
-    def path_to(self, v):
+    def path_to(self, v: int) -> Stack[int] | None:
         if not self.has_path_to(v):
             return None
-        path = Stack()
+        path: Stack[int] = Stack()
         x = v
         while x != self._s:
             path.push(x)
@@ -213,11 +223,13 @@ if __name__ == "__main__":
     for v in range(G.V()):
         if bfs.has_path_to(v):
             stdio.writef("%d to %d (%d):  ", s, v, bfs.dist_to(v))
-            for x in bfs.path_to(v):
-                if x == s:
-                    stdio.write(x)
-                else:
-                    stdio.writef("-%i", x)
+            path = bfs.path_to(v)
+            if path is not None:
+                for x in path:
+                    if x == s:
+                        stdio.write(x)
+                    else:
+                        stdio.writef("-%i", x)
             stdio.writeln()
         else:
             stdio.writef("%d to %d (-):  not connected\n", s, v)

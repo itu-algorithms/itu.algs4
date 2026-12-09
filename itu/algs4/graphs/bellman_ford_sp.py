@@ -9,18 +9,19 @@ from itu.algs4.errors.errors import (
 )
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.graphs.directed_edge import DirectedEdge
 from itu.algs4.graphs.edge_weighted_digraph import EdgeWeightedDigraph
 from itu.algs4.graphs.edge_weighted_directed_cycle import EdgeWeightedDirectedCycle
 from itu.algs4.stdlib.instream import InStream
 
 try:
-    q = Queue()
+    q: Queue[int] = Queue()
     q.enqueue(1)
 except AttributeError:
     print("ERROR - Could not import itu.algs4 queue")
     sys.exit(1)
 
-#  Execution:    python BellmanFordSP.py filename.txt s
+#  Execution:    uv run bellman_ford_sp.py filename.txt s
 #  Data files:   https://algs4.cs.princeton.edu/44sp/tinyEWDn.txt
 #                https://algs4.cs.princeton.edu/44sp/mediumEWDnc.txt
 #
@@ -52,15 +53,15 @@ class BellmanFordSP:
     # @param G the acyclic digraph
     # @param s the source vertex
     # @throws IllegalArgumentException unless 0 <= s < V
-    def __init__(self, G, s):
-        self._distTo = [
-            sys.float_info.max
-        ] * G.V()  # distTo[v] = distance  of shortest s->v path
-        self._edgeTo = [None] * G.V()  # edgeTo[v] = last edge on shortest s->v path
+    def __init__(self, G: EdgeWeightedDigraph, s: int) -> None:
+        self._distTo = [sys.float_info.max] * G.V()  # distTo[v] = distance  of shortest s->v path
+        self._edgeTo: list[DirectedEdge | None] = [
+            None
+        ] * G.V()  # edgeTo[v] = last edge on shortest s->v path
         self._onQueue = [False] * G.V()  # onQueue[v] = is v currently on the queue?
-        self._queue = Queue()  # queue of vertices to relax
+        self._queue: Queue[int] = Queue()  # queue of vertices to relax
         self._cost = 0  # number of calls to relax()
-        self._cycle = None  # negative cycle (or None if no such cycle)
+        self._cycle: Stack[DirectedEdge] | None = None  # negative cycle (or None if no such cycle)
 
         # Bellman-Ford algorithm
         self._distTo[s] = 0.0
@@ -73,7 +74,7 @@ class BellmanFordSP:
         assert self._check(G, s)
 
     # relax vertex v and put other endpoints on queue if changed
-    def _relax(self, G, v):
+    def _relax(self, G: EdgeWeightedDigraph, v: int) -> None:
         for e in G.adj(v):
             w = e.to_vertex()
             if self._distTo[w] > self._distTo[v] + e.weight():
@@ -91,23 +92,24 @@ class BellmanFordSP:
     # Is there a negative cycle reachable from the source vertex s?
     # @return true if there is a negative cycle reachable from the
     #    source vertex s, and false otherwise
-    def has_negative_cycle(self):
+    def has_negative_cycle(self) -> bool:
         return self._cycle is not None
 
     # Returns a negative cycle reachable from the source vertex s, or None
     # if there is no such cycle.
     # @return a negative cycle reachable from the soruce vertex s
     #    as an iterable of edges, and None if there is no such cycle
-    def negative_cycle(self):
+    def negative_cycle(self) -> Stack[DirectedEdge] | None:
         return self._cycle
 
     # by finding a cycle in predecessor graph
-    def _find_negative_cycle(self):
+    def _find_negative_cycle(self) -> None:
         V = len(self._edgeTo)
         spt = EdgeWeightedDigraph(V)
         for v in range(V):
-            if self._edgeTo[v] is not None:
-                spt.add_edge(self._edgeTo[v])
+            edge = self._edgeTo[v]
+            if edge is not None:
+                spt.add_edge(edge)
 
         finder = EdgeWeightedDirectedCycle(spt)
         self._cycle = finder.cycle()
@@ -119,7 +121,7 @@ class BellmanFordSP:
     # @throws UnsupportedOperationException if there is a negative cost cycle reachable
     #         from the source vertex s
     # @throws IllegalArgumentException unless 0 <= v < V
-    def dist_to(self, v):
+    def dist_to(self, v: int) -> float:
         self._validate_vertex(v)
         if self.has_negative_cycle():
             raise UnsupportedOperationException("Negative cost cycle exists")
@@ -130,7 +132,7 @@ class BellmanFordSP:
     # @return true if there is a path from the source vertex
     #         s to vertex v, and false otherwise
     # @throws IllegalArgumentException unless 0 <= v < V
-    def has_path_to(self, v):
+    def has_path_to(self, v: int) -> bool:
         self._validate_vertex(v)
         return self._distTo[v] < sys.float_info.max
 
@@ -141,13 +143,13 @@ class BellmanFordSP:
     # @throws UnsupportedOperationException if there is a negative cost cycle reachable
     #         from the source vertex s
     # @throws IllegalArgumentException unless 0 <= v < V
-    def path_to(self, v):
+    def path_to(self, v: int) -> Stack[DirectedEdge] | None:
         self._validate_vertex(v)
         if self.has_negative_cycle():
             raise UnsupportedOperationException("Negative cost cycle exists")
         if not self.has_path_to(v):
             return None
-        path = Stack()
+        path: Stack[DirectedEdge] = Stack()
         e = self._edgeTo[v]
         while e is not None:
             path.push(e)
@@ -159,20 +161,21 @@ class BellmanFordSP:
     #    or
     # (ii)  for all edges e = v->w:            distTo[w] <= distTo[v] + e.weight()
     # (ii') for all edges e = v->w on the SPT: distTo[w] == distTo[v] + e.weight()
-    def _check(self, G, s):
+    def _check(self, G: EdgeWeightedDigraph, s: int) -> bool:
 
         # has a negative cycle
         if self.has_negative_cycle():
             weight = 0.0
-            for e in self.negative_cycle():
+            cycle = self.negative_cycle()
+            assert cycle is not None
+            for e in cycle:
                 weight += e.weight()
             if weight >= 0.0:
-                print("error: weight of negative cycle = {}".format(weight))
+                print(f"error: weight of negative cycle = {weight}")
                 return False
 
         # no negative cycle reachable from source
         else:
-
             # check that distTo[v] and edgeTo[v] are consistent
             if self._distTo[s] != 0.0 or self._edgeTo[s] is not None:
                 print("distanceTo[s] and edgeTo[s] inconsistent")
@@ -190,19 +193,19 @@ class BellmanFordSP:
                 for e in G.adj(v):
                     w = e.to_vertex()
                     if self._distTo[v] + e.weight() < self._distTo[w]:
-                        print("edge {} not relaxed".format(e))
+                        print(f"edge {e} not relaxed")
                         return False
 
             # check that all edges e = v->w on SPT satisfy distTo[w] == distTo[v] + e.weight()
             for w in range(G.V()):
-                if self._edgeTo[w] is None:
+                spt_edge: DirectedEdge | None = self._edgeTo[w]
+                if spt_edge is None:
                     continue
-                e = self._edgeTo[w]
-                v = e.from_vertex()
-                if w != e.to_vertex():
+                v = spt_edge.from_vertex()
+                if w != spt_edge.to_vertex():
                     return False
-                if self._distTo[v] + e.weight() != self._distTo[w]:
-                    print("edge {} on shortest path not tight".format(e))
+                if self._distTo[v] + spt_edge.weight() != self._distTo[w]:
+                    print(f"edge {spt_edge} on shortest path not tight")
                     return False
 
         print("Satisfies optimality conditions")
@@ -210,15 +213,13 @@ class BellmanFordSP:
         return True
 
     # raise an IllegalArgumentException unless 0 <= v < V
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         V = len(self._distTo)
         if v < 0 or v >= V:
-            raise IllegalArgumentException(
-                "vertex {} is not between 0 and {}".format(v, V - 1)
-            )
+            raise IllegalArgumentException(f"vertex {v} is not between 0 and {V - 1}")
 
 
-def main(args):
+def main(args: list[str]) -> None:
     stream = InStream(args[0])
     s = int(args[1])
     G = EdgeWeightedDigraph.from_stream(stream)
@@ -226,26 +227,30 @@ def main(args):
 
     # print negative cycle
     if sp.has_negative_cycle():
-        for e in sp.negative_cycle():
+        cycle = sp.negative_cycle()
+        assert cycle is not None
+        for e in cycle:
             print(e)
     # print shortest paths
     else:
         for v in range(G.V()):
             if sp.has_path_to(v):
-                print("{} to {} ({})  ".format(s, v, sp.dist_to(v)))
-                for e in sp.path_to(v):
-                    print("{}\t".format(e), end="")
+                print(f"{s} to {v} ({sp.dist_to(v)})  ")
+                path = sp.path_to(v)
+                assert path is not None
+                for e in path:
+                    print(f"{e}\t", end="")
                 print()
             else:
-                print("{} to {} no path".format(s, v))
+                print(f"{s} to {v} no path")
 
 
 if __name__ == "__main__":
     main(sys.argv[1:])
 
-# *  % python BellmanFordSP.py tinyEWDn.txt 0
+# *  % uv run bellman_ford_sp.py tinyEWDn.txt 0
 # *  0 to 0 ( 0.00)
-# *  0 to 1 ( 0.93)  0->2  0.26   2->7  0.34   7->3  0.39   3->6  0.52   6->4 -1.25   4->5  0.35   5->1  0.32
+# *  0 to 1 ( 0.93)  0->2  0.26   2->7  0.34   7->3  0.39   3->6  0.52   6->4 -1.25   4->5  0.35   5->1  0.32  # noqa: E501
 # *  0 to 2 ( 0.26)  0->2  0.26
 # *  0 to 3 ( 0.99)  0->2  0.26   2->7  0.34   7->3  0.39
 # *  0 to 4 ( 0.26)  0->2  0.26   2->7  0.34   7->3  0.39   3->6  0.52   6->4 -1.25
@@ -253,7 +258,7 @@ if __name__ == "__main__":
 # *  0 to 6 ( 1.51)  0->2  0.26   2->7  0.34   7->3  0.39   3->6  0.52
 # *  0 to 7 ( 0.60)  0->2  0.26   2->7  0.34
 # *
-# *  % python BellmanFordSP.py tinyEWDnc.txt 0
+# *  % uv run bellman_ford_sp.py tinyEWDnc.txt 0
 # *  4->5  0.35
 # *  5->4 -0.66
 # *

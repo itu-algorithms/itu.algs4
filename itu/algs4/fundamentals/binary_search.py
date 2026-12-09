@@ -1,9 +1,10 @@
 import sys
-from typing import List, TypeVar
+from typing import TypeVar
 
+from itu.algs4._types import Comparable
 from itu.algs4.stdlib import stdio
 
-T = TypeVar("T")
+T = TypeVar("T", bound=Comparable)
 
 # Created for BADS 2018
 # See README.md for details
@@ -16,7 +17,7 @@ The index_of operation takes logarithmic time in the worst case.
 """
 
 
-def index_of(a: List[T], key: T):
+def index_of(a: list[T], key: T) -> int:
     """Returns the index of the specified key in the specified array.
 
     :param a: the array of items, must be sorted in ascending order
@@ -30,14 +31,14 @@ def index_of(a: List[T], key: T):
         mid = lo + (hi - lo) // 2
         if a[mid] < key:
             lo = mid + 1
-        elif a[mid] > key:
+        elif key < a[mid]:
             hi = mid - 1
         else:
             return mid
     return -1
 
 
-def main():
+def main() -> None:
     """Reads strings from first input file and sorts them Reads strings from
     second input file and prints every string not in first input file."""
     if len(sys.argv) == 3:

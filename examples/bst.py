@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run
 import sys
 
 from itu.algs4.searching.bst import BST
@@ -8,7 +8,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     data = stdio.readAllStrings()

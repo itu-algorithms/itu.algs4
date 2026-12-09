@@ -6,6 +6,8 @@ import sys
 
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.fundamentals.uf import UF
+from itu.algs4.graphs.edge import Edge
+from itu.algs4.graphs.edge_weighted_graph import EdgeWeightedGraph
 from itu.algs4.sorting.index_min_pq import IndexMinPQ
 
 
@@ -28,21 +30,19 @@ class PrimMST:
 
     FLOATING_POINT_EPSILON = 1e-12
 
-    def __init__(self, G):
+    def __init__(self, G: EdgeWeightedGraph) -> None:
         """Compute a minimum spanning tree (or forest) of an edge-weighted
         graph.
 
         :param G: the edge-weighted graph
 
         """
-        self._edge_to = [
+        self._edge_to: list[Edge | None] = [
             None
         ] * G.V()  # self._edge_to[v] = shortest edge from tree vertex to non-tree vertex
         self._dist_to = [0.0] * G.V()  # self._dist_to[v] = weight of shortest such edge
-        self._marked = [
-            False
-        ] * G.V()  # self._marked[v] = True if v on tree, False otherwise
-        self._pq = IndexMinPQ(G.V())
+        self._marked = [False] * G.V()  # self._marked[v] = True if v on tree, False otherwise
+        self._pq: IndexMinPQ[float] = IndexMinPQ(G.V())
 
         for v in range(G.V()):
             self._dist_to[v] = math.inf
@@ -55,14 +55,14 @@ class PrimMST:
         assert self._check(G)
 
     # run Prim's algorithm in graph G, starting from vertex s
-    def _prim(self, G, s):
+    def _prim(self, G: EdgeWeightedGraph, s: int) -> None:
         self._dist_to[s] = 0.0
         self._pq.insert(s, self._dist_to[s])
         while not self._pq.is_empty():
             v = self._pq.del_min()
             self._scan(G, v)
 
-    def _scan(self, G, v):
+    def _scan(self, G: EdgeWeightedGraph, v: int) -> None:
         # scan vertex v
         self._marked[v] = True
         for e in G.adj(v):
@@ -77,14 +77,14 @@ class PrimMST:
                 else:
                     self._pq.insert(w, self._dist_to[w])
 
-    def edges(self):
+    def edges(self) -> Queue[Edge]:
         """Returns the edges in a minimum spanning tree (or forest).
 
         :returns: the edges in a minimum spanning tree (or forest) as
                 an iterable of edges
 
         """
-        mst = Queue()
+        mst: Queue[Edge] = Queue()
         for v in range(len(self._edge_to)):
             e = self._edge_to[v]
             if e is not None:
@@ -92,7 +92,7 @@ class PrimMST:
 
         return mst
 
-    def weight(self):
+    def weight(self) -> float:
         """Returns the sum of the edge weights in a minimum spanning tree (or
         forest).
 
@@ -104,7 +104,7 @@ class PrimMST:
             weight += e.weight()
         return weight
 
-    def _check(self, G):
+    def _check(self, G: EdgeWeightedGraph) -> bool:
         # check optimality conditions (takes time proportional to E V lg* V)
 
         totalWeight = 0.0  # check weight
@@ -112,9 +112,7 @@ class PrimMST:
             totalWeight += e.weight()
 
         if abs(totalWeight - self.weight()) > PrimMST.FLOATING_POINT_EPSILON:
-            error = "Weight of edges does not equal weight(): {} vs. {}\n".format(
-                totalWeight, self.weight()
-            )
+            error = f"Weight of edges does not equal weight(): {totalWeight} vs. {self.weight()}\n"
             print(error, file=sys.stderr)
             return False
 
@@ -152,7 +150,7 @@ class PrimMST:
                 y = f.other(x)
                 if not uf.connected(x, y):
                     if f.weight() < e.weight():
-                        error = "Edge {} violates cut optimality conditions".format(f)
+                        error = f"Edge {f} violates cut optimality conditions"
                         print(error, file=sys.stderr)
                         return False
         return True

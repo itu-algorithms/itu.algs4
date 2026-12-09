@@ -3,10 +3,16 @@
 # This is python3
 """The Shellsort module provides static methods for sorting an array using
 shellsort with Knuth's increment sequence (1, 4, 13, 40, ...)."""
+
 import sys
+from typing import TypeVar
+
+from itu.algs4._types import Comparable
+
+T = TypeVar("T", bound=Comparable)
 
 
-def sort(a):
+def sort(a: list[T]) -> None:
     """Rearranges the array in ascending order using the natural order.
 
     :param a: the array to be sorted.
@@ -17,9 +23,7 @@ def sort(a):
     while h < int(N / 3):
         h = (3 * h) + 1
     while h >= 1:
-        # h-sort the array
         for i in range(h, N):
-            # Insert a[i] among a[i-h], a[i-2*h], a[i-3*h]...
             for j in range(i, h - 1, -h):
                 if not _less(a[j], a[j - h]):
                     break
@@ -27,24 +31,23 @@ def sort(a):
         h = int(h / 3)
 
 
-def _less(v, w):
+def _less(v: T, w: T) -> bool:
     return v < w
 
 
-def _exch(a, i, j):
+def _exch(a: list[T], i: int, j: int) -> None:
     t = a[i]
     a[i] = a[j]
     a[j] = t
 
 
-def _show(a):
-    # Prints the array on a single line
+def _show(a: list[T]) -> None:
     for item in a:
         print(item, end=" ")
     print()
 
 
-def is_sorted(a):
+def is_sorted(a: list[T]) -> bool:
     """Returns true if a is sorted.
 
     :param a: the array to be checked.
@@ -57,7 +60,7 @@ def is_sorted(a):
     return True
 
 
-def main():
+def main() -> None:
     """Reads in a sequence of strings from standard input; Shellsorts them; and
     prints them to standard output in ascending order."""
     a = sys.argv[1:]

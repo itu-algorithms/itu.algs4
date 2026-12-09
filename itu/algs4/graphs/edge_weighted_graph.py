@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import sys
 
 from itu.algs4.errors.errors import IllegalArgumentException
@@ -29,7 +31,7 @@ class EdgeWeightedGraph:
 
     """
 
-    def __init__(self, V):
+    def __init__(self, V: int) -> None:
         """Initializes an empty edge-weighted graph with V vertices and 0
         edges.
 
@@ -41,12 +43,10 @@ class EdgeWeightedGraph:
             raise IllegalArgumentException("Number of vertices must be nonnegative")
         self._V = V
         self._E = 0
-        self._adj = [None] * V
-        for v in range(V):
-            self._adj[v] = Bag()
+        self._adj: list[Bag[Edge]] = [Bag() for _ in range(V)]
 
     @staticmethod
-    def from_graph(G):
+    def from_graph(G: EdgeWeightedGraph) -> EdgeWeightedGraph:
         """Initializes a new edge-weighted graph that is a deep copy of G.
 
         :param G: the edge-weighted graph to copy
@@ -57,7 +57,7 @@ class EdgeWeightedGraph:
         g = EdgeWeightedGraph(G.V())
         g._E = G.E()
         for v in range(G.V()):
-            reverse = Stack()
+            reverse: Stack[Edge] = Stack()
             for e in G.adj(v):
                 reverse.push(e)
             for e in reverse:
@@ -65,7 +65,7 @@ class EdgeWeightedGraph:
         return g
 
     @staticmethod
-    def from_stream(stream):
+    def from_stream(stream: InStream) -> EdgeWeightedGraph:
         """Initializes an edge-weighted graph from an input stream. The format
         is the number of vertices V, followed by the number of edges E,
         followed by E pairs of vertices and edge weights, with each entry
@@ -92,7 +92,7 @@ class EdgeWeightedGraph:
             g.add_edge(e)
         return g
 
-    def add_edge(self, e):
+    def add_edge(self, e: Edge) -> None:
         """Adds the undirected edge e to this edge-weighted graph.
 
         :param e: the edge
@@ -106,7 +106,7 @@ class EdgeWeightedGraph:
         self._adj[w].add(e)
         self._E += 1
 
-    def adj(self, v):
+    def adj(self, v: int) -> Bag[Edge]:
         """Returns the edges incident on vertex v.
 
         :param v: the vertex
@@ -117,7 +117,7 @@ class EdgeWeightedGraph:
         self._validate_vertex(v)
         return self._adj[v]
 
-    def V(self):
+    def V(self) -> int:
         """Returns the number of vertices in this edge-weighted graph.
 
         :return: the number of vertices in this edge-weighted graph
@@ -126,7 +126,7 @@ class EdgeWeightedGraph:
         """
         return self._V
 
-    def E(self):
+    def E(self) -> int:
         """Returns the number of edges in this edge-weighted graph.
 
         :return: the number of edges in this edge-weighted graph
@@ -135,7 +135,7 @@ class EdgeWeightedGraph:
         """
         return self._E
 
-    def degree(self, v):
+    def degree(self, v: int) -> int:
         """Returns the degree of vertex v.
 
         :param v: the vertex
@@ -147,13 +147,13 @@ class EdgeWeightedGraph:
         self._validate_vertex(v)
         return self._adj[v].size()
 
-    def edges(self):
+    def edges(self) -> Bag[Edge]:
         """Returns all edges in this edge-weighted graph.
 
         :return: all edges in this edge-weighted graph
 
         """
-        edges = Bag()
+        edges: Bag[Edge] = Bag()
         for v in range(self._V):
             self_loops = 0
             for e in self.adj(v):
@@ -165,18 +165,16 @@ class EdgeWeightedGraph:
                     self_loops += 1
         return edges
 
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         """Raises an IllegalArgumentException unless 0 <= v < V.
 
         :param v: the vertex to be validated
 
         """
         if v < 0 or v >= self._V:
-            raise IllegalArgumentException(
-                "vertex {} is not between 0 and {}".format(v, self._V - 1)
-            )
+            raise IllegalArgumentException(f"vertex {v} is not between 0 and {self._V - 1}")
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Returns a string representation of the edge-weighted graph.
 
         This method takes time proportional to E + V.
@@ -184,16 +182,16 @@ class EdgeWeightedGraph:
         followed by the V adjacency lists of edges
 
         """
-        s = ["{} {} \n".format(self._V, self._E)]
+        s = [f"{self._V} {self._E} \n"]
         for v in range(self._V):
-            s.append("{}: ".format(v))
+            s.append(f"{v}: ")
             for e in self._adj[v]:
-                s.append("{}: ".format(e))
+                s.append(f"{e}: ")
             s.append("\n")
         return "".join(s)
 
 
-def main():
+def main() -> None:
     """Creates an edge-weighted graph from the given input file and prints
     it."""
     if len(sys.argv) > 1:

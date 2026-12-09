@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.stdlib import stdio
 
@@ -14,4 +14,4 @@ while not stdio.isEmpty():
         queue.enqueue(input_item)
     elif not queue.is_empty():
         print(queue.dequeue())
-print("({} left on queue)".format(queue.size()))
+print(f"({queue.size()} left on queue)")

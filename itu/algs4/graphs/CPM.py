@@ -19,7 +19,8 @@ lengths (which are precisely the start times for each job).
 This implementation uses AcyclicLP to find a longest path in a DAG. The running time is proportional
 to V + E, where V is the number of jobs and E is the number of precedence constraints.
 
-For additional documentation, see Section 4.4 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+For additional documentation, see Section 4.4 of Algorithms, 4th Edition
+by Robert Sedgewick and Kevin Wayne.
 """
 
 
@@ -56,5 +57,5 @@ if __name__ == "__main__":
     # Print results
     print("Start times:")
     for i in range(N):
-        print("{:4d}: {:5.1f}".format(i, lp.dist_to(i)))
-    print("Finish time: {:5.1f}".format(lp.dist_to(i)))
+        print(f"{i:4d}: {lp.dist_to(i):5.1f}")
+    print(f"Finish time: {lp.dist_to(N - 1):5.1f}")

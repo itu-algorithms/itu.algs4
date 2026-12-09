@@ -2,6 +2,8 @@
 # see README.md for details
 # This is python3
 
+import sys
+
 from itu.algs4.fundamentals.stack import Stack
 from itu.algs4.graphs.graph import Graph
 
@@ -26,7 +28,7 @@ class Bipartite:
     class UnsupportedOperationException(Exception):
         pass
 
-    def __init__(self, G):
+    def __init__(self, G: Graph) -> None:
         """Determines whether an undirected graph is bipartite and finds either
         a bipartition or an odd-length cycle.
 
@@ -34,12 +36,10 @@ class Bipartite:
 
         """
         self._is_bipartite = True  # is the graph bipartite?
-        self._color = [
-            False
-        ] * G.V()  # color[v] gives vertices on one side of bipartition
+        self._color = [False] * G.V()  # color[v] gives vertices on one side of bipartition
         self._marked = [False] * G.V()  # marked[v] = True if v has been visited in DFS
         self._edge_to = [0] * G.V()  # edgeTo[v] = last edge on path to v
-        self._cycle = None  # odd-length cycle
+        self._cycle: Stack[int] | None = None  # odd-length cycle
 
         for v in range(G.V()):
             if not self._marked[v]:
@@ -47,7 +47,7 @@ class Bipartite:
 
         assert self._check(G)
 
-    def _dfs(self, G, v):
+    def _dfs(self, G: Graph, v: int) -> None:
         self._marked[v] = True
 
         for w in G.adj(v):
@@ -65,9 +65,7 @@ class Bipartite:
             elif self._color[w] == self._color[v]:
                 self._is_bipartite = False
                 self._cycle = Stack()
-                self._cycle.push(
-                    w
-                )  # don't need this unless you want to include start vertex twice
+                self._cycle.push(w)  # don't need this unless you want to include start vertex twice
                 x = v
                 while x != w:
                     self._cycle.push(x)
@@ -75,7 +73,7 @@ class Bipartite:
 
                 self._cycle.push(w)
 
-    def is_bipartite(self):
+    def is_bipartite(self) -> bool:
         """Returns True if the graph is bipartite.
 
         :returns: True if the graph is bipartite False otherwise
@@ -83,7 +81,7 @@ class Bipartite:
         """
         return self._is_bipartite
 
-    def color(self, v):
+    def color(self, v: int) -> bool:
         """Returns the side of the bipartite that vertex v is on.
 
         :param v: the vertex
@@ -100,7 +98,7 @@ class Bipartite:
             raise Bipartite.UnsupportedOperationException("graph is not bipartite")
         return self._color[v]
 
-    def odd_cycle(self):
+    def odd_cycle(self) -> Stack[int] | None:
         """Returns an odd-length cycle if the graph is not bipartite, and None
         otherwise.
 
@@ -110,15 +108,13 @@ class Bipartite:
         """
         return self._cycle
 
-    def _check(self, G):
+    def _check(self, G: Graph) -> bool:
         # graph is bipartite
         if self._is_bipartite:
             for v in range(G.V()):
                 for w in G.adj(v):
                     if self._color[v] == self._color[w]:
-                        error = "edge {}-{} with {} and {} in same side of bipartition\n".format(
-                            v, w, v, w
-                        )
+                        error = f"edge {v}-{w} with {v} and {w} in same side of bipartition\n"
                         print(error, file=sys.stderr)
                         return False
         # graph has an odd-length cycle
@@ -126,22 +122,24 @@ class Bipartite:
             # verify cycle
             first = -1
             last = -1
-            for v in self.odd_cycle():
-                if first == -1:
-                    first = v
-                last = v
+            cycle = self.odd_cycle()
+            if cycle is not None:
+                for v in cycle:
+                    if first == -1:
+                        first = v
+                    last = v
 
-            if first != last:
-                error = "cycle begins with {} and ends with {}\n".format(first, last)
-                print(error, file=sys.stderr)
-                return False
+                if first != last:
+                    error = f"cycle begins with {first} and ends with {last}\n"
+                    print(error, file=sys.stderr)
+                    return False
         return True
 
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         # raise an ValueError unless 0 <= v < V
         V = len(self._marked)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":
@@ -161,6 +159,8 @@ if __name__ == "__main__":
             stdio.writef("%i: %i\n", v, b.color(v))
     else:
         stdio.writeln("Graph has an odd-length cycle: ")
-        for x in b.odd_cycle():
-            stdio.writef("%i ", x)
+        cycle = b.odd_cycle()
+        if cycle is not None:
+            for x in cycle:
+                stdio.writef("%i ", x)
         stdio.writeln()

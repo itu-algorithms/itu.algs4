@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """stdarray.py.
 
@@ -7,6 +8,8 @@ writing one- and two-dimensional arrays.
 
 """
 
+from typing import Any
+
 from itu.algs4.stdlib import stdio
 
 # =======================================================================
@@ -14,7 +17,7 @@ from itu.algs4.stdlib import stdio
 # =======================================================================
 
 
-def create1D(length, value=None):
+def create1D(length: int, value: Any = None) -> list[Any]:
     """Create and return a 1D array containing length elements, each
     initialized to value."""
     return [value] * length
@@ -23,13 +26,10 @@ def create1D(length, value=None):
 # -----------------------------------------------------------------------
 
 
-def create2D(rowCount, colCount, value=None):
+def create2D(rowCount: int, colCount: int, value: Any = None) -> list[list[Any]]:
     """Create and return a 2D array having rowCount rows and colCount columns,
     with each element initialized to value."""
-    a = [None] * rowCount
-    for row in range(rowCount):
-        a[row] = [value] * colCount
-    return a
+    return [[value] * colCount for _ in range(rowCount)]
 
 
 # =======================================================================
@@ -37,7 +37,7 @@ def create2D(rowCount, colCount, value=None):
 # =======================================================================
 
 
-def write1D(a):
+def write1D(a: list[Any]) -> None:
     """Write array a to sys.stdout.
 
     First write its length. bool objects are written as 0 and 1, not
@@ -63,7 +63,7 @@ def write1D(a):
 # -----------------------------------------------------------------------
 
 
-def write2D(a):
+def write2D(a: list[list[Any]]) -> None:
     """Write two-dimensional array a to sys.stdout.
 
     First write its dimensions. bool objects are written as 0 and 1, not
@@ -93,14 +93,14 @@ def write2D(a):
 # =======================================================================
 
 
-def readInt1D():
+def readInt1D() -> list[int]:
     """Read from sys.stdin and return an array of integers.
 
     An integer at the beginning of sys.stdin defines the array's length.
 
     """
     count = stdio.readInt()
-    a = create1D(count, None)
+    a: list[int] = [0] * count
     for i in range(count):
         a[i] = stdio.readInt()
     return a
@@ -109,7 +109,7 @@ def readInt1D():
 # -----------------------------------------------------------------------
 
 
-def readInt2D():
+def readInt2D() -> list[list[int]]:
     """Read from sys.stdin and return a two-dimensional array of integers.
 
     Two integers at the beginning of sys.stdin define the array's
@@ -118,7 +118,7 @@ def readInt2D():
     """
     rowCount = stdio.readInt()
     colCount = stdio.readInt()
-    a = create2D(rowCount, colCount, 0)
+    a: list[list[int]] = [[0] * colCount for _ in range(rowCount)]
     for row in range(rowCount):
         for col in range(colCount):
             a[row][col] = stdio.readInt()
@@ -128,14 +128,14 @@ def readInt2D():
 # -----------------------------------------------------------------------
 
 
-def readFloat1D():
+def readFloat1D() -> list[float]:
     """Read from sys.stdin and return an array of floats.
 
     An integer at the beginning of sys.stdin defines the array's length.
 
     """
     count = stdio.readInt()
-    a = create1D(count, None)
+    a: list[float] = [0.0] * count
     for i in range(count):
         a[i] = stdio.readFloat()
     return a
@@ -144,7 +144,7 @@ def readFloat1D():
 # -----------------------------------------------------------------------
 
 
-def readFloat2D():
+def readFloat2D() -> list[list[float]]:
     """Read from sys.stdin and return a two-dimensional array of floats.
 
     Two integers at the beginning of sys.stdin define the array's
@@ -153,7 +153,7 @@ def readFloat2D():
     """
     rowCount = stdio.readInt()
     colCount = stdio.readInt()
-    a = create2D(rowCount, colCount, 0.0)
+    a: list[list[float]] = [[0.0] * colCount for _ in range(rowCount)]
     for row in range(rowCount):
         for col in range(colCount):
             a[row][col] = stdio.readFloat()
@@ -163,14 +163,14 @@ def readFloat2D():
 # -----------------------------------------------------------------------
 
 
-def readBool1D():
+def readBool1D() -> list[bool]:
     """Read from sys.stdin and return an array of booleans.
 
     An integer at the beginning of sys.stdin defines the array's length.
 
     """
     count = stdio.readInt()
-    a = create1D(count, None)
+    a: list[bool] = [False] * count
     for i in range(count):
         a[i] = stdio.readBool()
     return a
@@ -179,7 +179,7 @@ def readBool1D():
 # -----------------------------------------------------------------------
 
 
-def readBool2D():
+def readBool2D() -> list[list[bool]]:
     """Read from sys.stdin and return a two-dimensional array of booleans.
 
     Two integers at the beginning of sys.stdin define the array's
@@ -188,7 +188,7 @@ def readBool2D():
     """
     rowCount = stdio.readInt()
     colCount = stdio.readInt()
-    a = create2D(rowCount, colCount, False)
+    a: list[list[bool]] = [[False] * colCount for _ in range(rowCount)]
     for row in range(rowCount):
         for col in range(colCount):
             a[row][col] = stdio.readBool()
@@ -198,7 +198,7 @@ def readBool2D():
 # =======================================================================
 
 
-def _main():
+def _main() -> None:
     """For testing."""
     write2D(readFloat2D())
     write2D(readBool2D())

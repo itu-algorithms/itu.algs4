@@ -5,19 +5,19 @@ import sys
 
 from itu.algs4.stdlib import stdio
 
-#  Execution:    python frequency_counter.py L < input.txt
+#  Execution:    uv run frequency_counter.py L < input.txt
 #
 #  Read in a list of words from standard input and print out
 #  the most frequently occurring word that has length greater than
 #  a given threshold.
 #
-#  % python frequency_counter.py 1 < tinyTale.txt
+#  % uv run frequency_counter.py 1 < tinyTale.txt
 #  it 10
 #
-#  % python frequency_counter.py 8 < tale.txt
+#  % uv run frequency_counter.py 8 < tale.txt
 #  business 122
 #
-#  % python frequency_counter.py 10 < leipzig1M.txt
+#  % uv run frequency_counter.py 10 < leipzig1M.txt
 #  government 24763
 
 
@@ -39,7 +39,7 @@ if __name__ == "__main__":
     distinct = 0
     words = 0
     minlen = int(args[0])
-    st = {}
+    st: dict[str, int] = {}
 
     # compute frequency counts
     while not stdio.isEmpty():
@@ -48,7 +48,7 @@ if __name__ == "__main__":
             continue
         words += 1
         if key in st:
-            st[key] = st.get(key) + 1
+            st[key] = st[key] + 1
         else:
             st[key] = 1
             distinct += 1
@@ -57,9 +57,9 @@ if __name__ == "__main__":
     max = ""
     st[max] = 0
     for word in st.keys():
-        if st.get(word) > st.get(max):
+        if st[word] > st[max]:
             max = word
 
-    print(max + " " + str(st.get(max)))
+    print(max + " " + str(st[max]))
     print("distinct = " + str(distinct))
     print("words    = " + str(words))

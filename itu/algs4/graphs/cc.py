@@ -2,6 +2,13 @@
 # see README.md for details
 # This is python3
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from itu.algs4.graphs.graph import Graph
+
 
 class CC:
     """The CC class represents a data type for determining the connected
@@ -25,14 +32,14 @@ class CC:
 
     """
 
-    def __init__(self, G):
+    def __init__(self, G: Graph) -> None:
         """Computes the connected components of the undirected graph G.
 
         :param G: the undirected graph
 
         """
         self._marked = [False] * G.V()  # marked[v] = has vertex v been marked?
-        self._id = [None] * G.V()  # id[v] = id of connected component containing v
+        self._id: list[int] = [0] * G.V()  # id[v] = id of connected component containing v
         self._size = [0] * G.V()  # size[id] = number of vertices in given component
         self._count = 0  # number of connected components
 
@@ -41,7 +48,7 @@ class CC:
                 self._dfs(G, v)
                 self._count += 1
 
-    def _dfs(self, G, v):
+    def _dfs(self, G: Graph, v: int) -> None:
         # depth-first search for a Graph
         self._marked[v] = True
         self._id[v] = self._count
@@ -50,7 +57,7 @@ class CC:
             if not self._marked[w]:
                 self._dfs(G, w)
 
-    def id(self, v):
+    def id(self, v: int) -> int:
         """Returns the component id of the connected component containing
         vertex v.
 
@@ -62,7 +69,7 @@ class CC:
         self._validate_vertex(v)
         return self._id[v]
 
-    def size(self, v):
+    def size(self, v: int) -> int:
         """Returns the number of vertices in the connected component containing
         vertex v.
 
@@ -74,7 +81,7 @@ class CC:
         self._validate_vertex(v)
         return self._size[self._id[v]]
 
-    def count(self):
+    def count(self) -> int:
         """Returns the number of connected components in the graph G.
 
         :returns: the number of connected components in the graph G
@@ -82,7 +89,7 @@ class CC:
         """
         return self._count
 
-    def connected(self, v, w):
+    def connected(self, v: int, w: int) -> bool:
         """Returns true if vertices v and w are in the same connected
         component.
 
@@ -98,17 +105,17 @@ class CC:
         self._validate_vertex(w)
         return self.id(v) == self.id(w)
 
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         # Raises a ValueError n unless 0 <= v < V
         V = len(self._marked)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 class CCBook:
-    def __init__(self, G):
+    def __init__(self, G: Graph) -> None:
         self._marked = [False] * G.V()  # marked[v] = has vertex v been marked?
-        self._id = [None] * G.V()  # id[v] = id of connected component containing v
+        self._id: list[int] = [0] * G.V()  # id[v] = id of connected component containing v
         self._count = 0  # number of connected components
 
         for s in range(G.V()):
@@ -116,20 +123,20 @@ class CCBook:
                 self._dfs(G, s)
                 self._count += 1
 
-    def _dfs(self, G, v):
+    def _dfs(self, G: Graph, v: int) -> None:
         self._marked[v] = True
         self._id[v] = self._count
         for w in G.adj(v):
             if not self._marked[w]:
                 self._dfs(G, w)
 
-    def connected(self, v, w):
+    def connected(self, v: int, w: int) -> bool:
         return self._id[v] == self._id[w]
 
-    def id(self, v):
+    def id(self, v: int) -> int:
         return self._id[v]
 
-    def count(self):
+    def count(self) -> int:
         return self._count
 
 
@@ -150,7 +157,7 @@ if __name__ == "__main__":
     stdio.writef("%i components\n", m)
 
     # compute list of vertices in each connected component
-    components = [Queue() for _ in range(m)]
+    components: list[Queue[int]] = [Queue() for _ in range(m)]
     for v in range(G.V()):
         components[cc.id(v)].enqueue(v)
 

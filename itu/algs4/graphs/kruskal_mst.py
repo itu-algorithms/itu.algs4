@@ -2,6 +2,7 @@ import sys
 
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.fundamentals.uf import WeightedQuickUnionUF
+from itu.algs4.graphs.edge import Edge
 from itu.algs4.graphs.edge_weighted_graph import EdgeWeightedGraph
 from itu.algs4.sorting.min_pq import MinPQ
 from itu.algs4.stdlib.instream import InStream
@@ -29,16 +30,16 @@ class KruskalMST:
 
     """
 
-    def __init__(self, G):
+    def __init__(self, G: EdgeWeightedGraph) -> None:
         """Computes a minimum spanning tree (or forest) of an edge-weighted
         graph.
 
         :param G: the edge-weighted graph
 
         """
-        self._weight = 0
-        self._mst = Queue()
-        pq = MinPQ()
+        self._weight: float = 0.0
+        self._mst: Queue[Edge] = Queue()
+        pq: MinPQ[Edge] = MinPQ()
 
         for e in G.edges():
             pq.insert(e)
@@ -53,7 +54,7 @@ class KruskalMST:
                 self._mst.enqueue(e)
                 self._weight += e.weight()
 
-    def edges(self):
+    def edges(self) -> Queue[Edge]:
         """Returns the edges in a minimum spanning tree (or forest).
 
         :return: the edges in a minimum spanning tree (or forest)
@@ -61,7 +62,7 @@ class KruskalMST:
         """
         return self._mst
 
-    def weight(self):
+    def weight(self) -> float:
         """Returns the sum of the edge weights in a minimum spanning tree (or
         forest).
 
@@ -71,7 +72,7 @@ class KruskalMST:
         return self._weight
 
 
-def main():
+def main() -> None:
     """Creates an edge-weighted graph from an input file, runs Kruskal's
     algorithm on it, and prints the edges of the MST and the sum of the edge
     weights."""
@@ -81,7 +82,7 @@ def main():
         mst = KruskalMST(G)
         for e in mst.edges():
             print(e)
-        print("{:.5f}".format(mst.weight()))
+        print(f"{mst.weight():.5f}")
 
 
 if __name__ == "__main__":

@@ -15,21 +15,21 @@ from itu.algs4.stdlib import stdio
 #                https://algs4.cs.princeton.edu/35applications/morse.csv
 
 
-#  Execution:    python lookup_csv.py file.csv keyField valField
+#  Execution:    uv run lookup_csv.py file.csv keyField valField
 #
 #  Reads in a set of key-value pairs from a two-column CSV file
 #  specified on the command line; then, reads in keys from standard
 #  input and prints out corresponding values.
 #
-#  % python lookup_csv.py amino.csv 0 3     % python lookup_csv.py ip.csv 0 1
+#  % uv run lookup_csv.py amino.csv 0 3     % uv run lookup_csv.py ip.csv 0 1
 #  TTA                                  www.google.com
 #  Leucine                              216.239.41.99
 #  ABC
-#  Not found                            % python lookup_csv.py ip.csv 1 0
+#  Not found                            % uv run lookup_csv.py ip.csv 1 0
 #  TCT                                  216.239.41.99
 #  Serine                               www.google.com
 #
-#  % python lookup_csv.py amino.csv 3 0     % python lookup_csv.py DJIA.csv 0 1
+#  % uv run lookup_csv.py amino.csv 3 0     % uv run lookup_csv.py DJIA.csv 0 1
 #  Glycine                              29-Oct-29
 #  GGG                                  252.38
 #                                       20-Oct-87
@@ -51,7 +51,7 @@ if __name__ == "__main__":
     st = {}
 
     # read in the data from csv file
-    file = open(args[0], "r")
+    file = open(args[0])
     line = file.readline()
     while line:
         tokens = line.split(",")

@@ -1,3 +1,9 @@
+from typing import TypeVar
+
+from itu.algs4._types import Comparable
+
+T = TypeVar("T", bound=Comparable)
+
 # Created for BADS 2018
 # See README.md for details
 # Python 3
@@ -12,7 +18,7 @@ by Robert Sedgewick and Kevin Wayne.
 #  Sorts a sequence of strings from standard input using mergesort
 
 
-def _is_sorted(a, lo=0, hi=None):
+def _is_sorted(a: list[T], lo: int = 0, hi: int | None = None) -> bool:
     # If hi is not specified, use whole array
     if hi is None:
         hi = len(a)
@@ -24,8 +30,7 @@ def _is_sorted(a, lo=0, hi=None):
     return True
 
 
-# stably merge a[lo .. mid] with a[mid+1 ..hi] using aux[lo .. hi]
-def _merge(a, aux, lo, mid, hi):
+def _merge(a: list[T], aux: list[T], lo: int, mid: int, hi: int) -> None:
     # copy to aux[]
     for k in range(lo, hi + 1):
         aux[k] = a[k]
@@ -47,14 +52,16 @@ def _merge(a, aux, lo, mid, hi):
             i += 1
 
 
-def sort(a):
+def sort(a: list[T]) -> None:
     """Rearranges the array in ascending order, using the natural order.
 
     :param a: the array to be sorted
 
     """
     n = len(a)
-    aux = [None] * n
+    if n == 0:
+        return
+    aux: list[T] = list(a)
 
     length = 1
     while length < n:
@@ -80,7 +87,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     a = stdio.readAllStrings()

@@ -13,17 +13,21 @@ by Robert Sedgewick and Kevin Wayne.
 
 """
 
+from typing import TypeVar
+
+from itu.algs4._types import Comparable
 from itu.algs4.stdlib import stdio, stdrandom
 
+T = TypeVar("T", bound=Comparable)
 
-def sort(array):
+
+def sort(array: list[T]) -> None:
     """Rearranges the array in ascending order, using the natural order."""
     stdrandom.shuffle(array)
     _sort(array, 0, len(array) - 1)
 
 
-# quicksort the subarray from array[lo] to array[hi]
-def _sort(array, lo, hi):
+def _sort(array: list[T], lo: int, hi: int) -> None:
     if hi <= lo:
         return
     j = _partition(array, lo, hi)
@@ -31,42 +35,34 @@ def _sort(array, lo, hi):
     _sort(array, j + 1, hi)
 
 
-# partition the subarray array[lo..hi] so that
-# array[lo..j-1] <= array[j] <= array[j+1..hi]
-# and return the index j
-def _partition(array, lo, hi):
+def _partition(array: list[T], lo: int, hi: int) -> int:
     i = lo
     j = hi + 1
     v = array[lo]
     while True:
-
         while array[i + 1] < v:
             i += 1
             if i == hi:
                 break
         i += 1
 
-        # find item on hi to swap
         while v < array[j - 1]:
             j -= 1
             if j == lo:
                 break
         j -= 1
 
-        # check if pointers cross
         if i >= j:
             break
 
         _exch(array, i, j)
 
-    # put partitioning item v at a[j]
     _exch(array, lo, j)
 
-    # now array[lo .. j-1] <= a[j] <= a[j+1 .. hi]
     return j
 
 
-def select(array, k):
+def select(array: list[T], k: int) -> T:
     """Rearranges the array so that array[k] contains the kth smalles key;
     array[0] through array[k-1] are less than (or equal to) array[k]; and
     array[k+1] through array[n-1] are greather than (or equal to) array[k]
@@ -90,31 +86,24 @@ def select(array, k):
     return array[lo]
 
 
-# exchange array[i] and array[j]
-def _exch(array, i, j):
+def _exch(array: list[T], i: int, j: int) -> None:
     swap = array[i]
     array[i] = array[j]
     array[j] = swap
 
 
-###########################################################
-##### Check if array is sorted - useful for debugging #####
-###########################################################
-
-
-def is_sorted(array):
+def is_sorted(array: list[T]) -> bool:
     return _is_sorted(array, 0, len(array) - 1)
 
 
-def _is_sorted(array, lo, hi):
+def _is_sorted(array: list[T], lo: int, hi: int) -> bool:
     for i in range(lo + 1, hi + 1):
         if array[i] < array[i - 1]:
             return False
     return True
 
 
-# print array to standard output
-def show(array):
+def show(array: list[str]) -> None:
     stdio.write(" ".join(array))
 
 

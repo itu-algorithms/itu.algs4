@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import sys
 
 from itu.algs4.errors.errors import IllegalArgumentException
@@ -28,7 +30,7 @@ class EdgeWeightedDigraph:
 
     """
 
-    def __init__(self, V):
+    def __init__(self, V: int) -> None:
         """Initializes an empty edge-weighted digraph with V vertices and 0
         edges.
 
@@ -37,18 +39,14 @@ class EdgeWeightedDigraph:
 
         """
         if V < 0:
-            raise IllegalArgumentException(
-                "Number of vertices in a Digraph must be nonnegative"
-            )
+            raise IllegalArgumentException("Number of vertices in a Digraph must be nonnegative")
         self._V = V
         self._E = 0
         self._indegree = [0] * V
-        self._adj = [None] * V
-        for v in range(V):
-            self._adj[v] = Bag()
+        self._adj: list[Bag[DirectedEdge]] = [Bag() for _ in range(V)]
 
     @staticmethod
-    def from_graph(G):
+    def from_graph(G: EdgeWeightedDigraph) -> EdgeWeightedDigraph:
         """Initializes a new edge-weighted digraph that is a deep copy of G.
 
         :param G: the edge-weighted digraph to copy
@@ -60,7 +58,7 @@ class EdgeWeightedDigraph:
         g._E = G.E()
         for v in range(G.V()):
             g._indegree[v] = G.indegree(v)
-            reverse = Stack()
+            reverse: Stack[DirectedEdge] = Stack()
             for e in G.adj(v):
                 reverse.push(e)
             for e in reverse:
@@ -68,7 +66,7 @@ class EdgeWeightedDigraph:
         return g
 
     @staticmethod
-    def from_stream(stream):
+    def from_stream(stream: InStream) -> EdgeWeightedDigraph:
         """Initializes an edge-weighted digraph from the specified input
         stream. The format is the number of vertices V, followed by the number
         of edges E, followed by E pairs of vertices and edge weights, with each
@@ -95,7 +93,7 @@ class EdgeWeightedDigraph:
             g.add_edge(DirectedEdge(v, w, weight))
         return g
 
-    def V(self):
+    def V(self) -> int:
         """Returns the number of vertices in this edge-weighted digraph.
 
         :return: the number of vertices in this edge-weighted digraph
@@ -104,7 +102,7 @@ class EdgeWeightedDigraph:
         """
         return self._V
 
-    def E(self):
+    def E(self) -> int:
         """Returns the number of edges in this edge-weighted digraph.
 
         :return: the number of edges in this edge-weighted digraph
@@ -113,18 +111,16 @@ class EdgeWeightedDigraph:
         """
         return self._E
 
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         """Raises an IllegalArgumentException unluess 0 <= v < V.
 
         :param v: the vertex to validate
 
         """
         if v < 0 or v >= self._V:
-            raise IllegalArgumentException(
-                "vertex {} is not between 0 and {}".format(v, self._V - 1)
-            )
+            raise IllegalArgumentException(f"vertex {v} is not between 0 and {self._V - 1}")
 
-    def add_edge(self, e):
+    def add_edge(self, e: DirectedEdge) -> None:
         """Adds the directed edge e to this edge-weighted digraph.
 
         :param e: the edge
@@ -139,7 +135,7 @@ class EdgeWeightedDigraph:
         self._indegree[w] += 1
         self._E += 1
 
-    def adj(self, v):
+    def adj(self, v: int) -> Bag[DirectedEdge]:
         """Returns the directed edges incident from vertex v.
 
         :param v: the vertex
@@ -151,7 +147,7 @@ class EdgeWeightedDigraph:
         self._validate_vertex(v)
         return self._adj[v]
 
-    def outdegree(self, v):
+    def outdegree(self, v: int) -> int:
         """Returns the number of directed edges incident from vertex v. This is
         known as the outdegree of vertex v.
 
@@ -164,7 +160,7 @@ class EdgeWeightedDigraph:
         self._validate_vertex(v)
         return self._adj[v].size()
 
-    def indegree(self, v):
+    def indegree(self, v: int) -> int:
         """Returns the number of directed edges incident to vertex v. This is
         known as the indegree of vertex v.
 
@@ -177,20 +173,20 @@ class EdgeWeightedDigraph:
         self._validate_vertex(v)
         return self._indegree[v]
 
-    def edges(self):
+    def edges(self) -> Bag[DirectedEdge]:
         """Returns all directed edges in this edge-weighted digraph.
 
         :return: all edges in this edge-weighted digraph
         :rtype: collections.iterable[DirectedEdge]
 
         """
-        edges = Bag()
+        edges: Bag[DirectedEdge] = Bag()
         for v in range(self._V):
             for e in self._adj[v]:
                 edges.add(e)
         return edges
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Returns a string representation of this edge-weighted digraph.
 
         :return: the number of vertices V, followed by the number of edges E,
@@ -198,16 +194,16 @@ class EdgeWeightedDigraph:
         :rtype: str
 
         """
-        s = ["{} {} \n".format(self._V, self._E)]
+        s = [f"{self._V} {self._E} \n"]
         for v in range(self._V):
-            s.append("{}: ".format(v))
+            s.append(f"{v}: ")
             for e in self._adj[v]:
-                s.append("{}  ".format(e))
+                s.append(f"{e}  ")
             s.append("\n")
         return "".join(s)
 
 
-def main():
+def main() -> None:
     """Creates an edge-weighted digraph from the given input file and prints
     it."""
     if len(sys.argv) > 1:

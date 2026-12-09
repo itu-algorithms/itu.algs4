@@ -26,14 +26,14 @@ class BinaryStdIn:
     is_init = False
 
     @staticmethod
-    def _initialize():
+    def _initialize() -> None:
         BinaryStdIn.buffer_ = 0
         BinaryStdIn.n = 0
         BinaryStdIn._fill_buffer()
         BinaryStdIn.is_init = True
 
     @staticmethod
-    def _fill_buffer():
+    def _fill_buffer() -> None:
         x = BinaryStdIn.ins.read(1)
         if x == b"":
             BinaryStdIn.buffer_ = BinaryStdIn.EOF
@@ -43,7 +43,7 @@ class BinaryStdIn:
         BinaryStdIn.n = 8
 
     @staticmethod
-    def close():
+    def close() -> None:
         """Close this input stream and release any associated system resources."""
         if not BinaryStdIn.is_init:
             BinaryStdIn._initialize()
@@ -51,13 +51,13 @@ class BinaryStdIn:
         BinaryStdIn.is_init = False
 
     @staticmethod
-    def is_empty():
+    def is_empty() -> bool:
         if not BinaryStdIn.is_init:
             BinaryStdIn._initialize()
         return BinaryStdIn.buffer_ == BinaryStdIn.EOF
 
     @staticmethod
-    def read_bool():
+    def read_bool() -> bool:
         if BinaryStdIn.is_empty():
             raise EOFError("Reading from empty input stream")
         BinaryStdIn.n -= 1
@@ -67,7 +67,7 @@ class BinaryStdIn:
         return bit
 
     @staticmethod
-    def read_char():
+    def read_char() -> str:
         if BinaryStdIn.is_empty():
             raise EOFError("Reading from empty input stream")
         if BinaryStdIn.n == 8:
@@ -85,7 +85,7 @@ class BinaryStdIn:
         return chr(x & 0xFF)
 
     @staticmethod
-    def read_string():
+    def read_string() -> str:
         if BinaryStdIn.is_empty():
             raise EOFError("Reading from empty input stream")
         sb = ""
@@ -94,7 +94,7 @@ class BinaryStdIn:
         return sb
 
     @staticmethod
-    def read_int(r=32):
+    def read_int(r: int = 32) -> int:
         if r == 32:
             x = 0
             for _ in range(0, 4):
@@ -103,7 +103,7 @@ class BinaryStdIn:
                 x |= ord(c)
             return x
         if r < 1 or r > 32:
-            raise ValueError("Illegal value for r = {}".format(r))
+            raise ValueError(f"Illegal value for r = {r}")
         x = 0
         for _ in range(0, r):
             x <<= 1
@@ -113,7 +113,7 @@ class BinaryStdIn:
         return x
 
 
-def main():
+def main() -> None:
     while not BinaryStdIn.is_empty():
         BinaryStdOut.write_char(BinaryStdIn.read_char())
 

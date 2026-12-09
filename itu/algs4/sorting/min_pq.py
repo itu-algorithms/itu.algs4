@@ -1,12 +1,14 @@
 # Created for BADS 2018
 # See README.md for details
 # This is python3
-from typing import Generic, List, Optional, TypeVar
+from collections.abc import Iterator
+from typing import Generic, TypeVar
 
+from itu.algs4._types import Comparable
 from itu.algs4.errors.errors import NoSuchElementException
 from itu.algs4.stdlib import stdio
 
-Key = TypeVar("Key")
+Key = TypeVar("Key", bound=Comparable)
 
 
 class MinPQ(Generic[Key]):
@@ -28,7 +30,7 @@ class MinPQ(Generic[Key]):
         :param _max: the initial capacity, default value is 1
 
         """
-        self._pq: List[Optional[Key]] = [None] * (_max + 1)
+        self._pq: list[Key | None] = [None] * (_max + 1)
         self._n = 0
 
     def insert(self, x: Key) -> None:
@@ -95,7 +97,7 @@ class MinPQ(Generic[Key]):
     def __len__(self) -> int:
         return self.size()
 
-    def _sink(self, k) -> None:
+    def _sink(self, k: int) -> None:
         """Moves item at index k down to a legal position on the heap.
 
         :param k: Index of the item to be moved
@@ -110,7 +112,7 @@ class MinPQ(Generic[Key]):
             self._exch(k, j)
             k = j
 
-    def _swim(self, k) -> None:
+    def _swim(self, k: int) -> None:
         """Moves item at index k up to a legal position on the heap.
 
         :param k: Index of the item to be moved
@@ -120,7 +122,7 @@ class MinPQ(Generic[Key]):
             self._exch(k, k // 2)
             k = k // 2
 
-    def _greater(self, i: int, j: int):
+    def _greater(self, i: int, j: int) -> bool:
         """Check if item at index i is greater than item at index j on the
         heap.
 
@@ -129,20 +131,22 @@ class MinPQ(Generic[Key]):
         :return: True if item at index i is smaller than item at index j otherwise False
 
         """
-        return self._pq[i] > self._pq[j]
+        a, b = self._pq[i], self._pq[j]
+        assert a is not None and b is not None
+        return b < a
 
-    def _resize(self, capacity: int):
+    def _resize(self, capacity: int) -> None:
         """Copies the contents of the heap to a new array of size capacity.
 
         :param capacity: The capacity of the new array
 
         """
-        temp: List[Optional[Key]] = [None] * capacity
+        temp: list[Key | None] = [None] * capacity
         for i in range(1, self._n + 1):
             temp[i] = self._pq[i]
         self._pq = temp
 
-    def _exch(self, i: int, j: int):
+    def _exch(self, i: int, j: int) -> None:
         """Exchanges the position of items at index i and j on the heap.
 
         :param i: index of the first item
@@ -151,31 +155,33 @@ class MinPQ(Generic[Key]):
         """
         self._pq[i], self._pq[j] = self._pq[j], self._pq[i]
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Key]:
         """Iterates over all the items in this priority queue in ascending
         order."""
-        copy = MinPQ(self.size())
+        copy: MinPQ[Key] = MinPQ(self.size())
         for i in range(1, self._n + 1):
-            copy.insert(self._pq[i])
-        for i in range(1, copy._n + 1):
+            item = self._pq[i]
+            assert item is not None
+            copy.insert(item)
+        for _ in range(1, copy._n + 1):
             yield copy.del_min()
 
 
-def main():
+def main() -> None:
     """Reads strings from stdin and adds them to a minimum priority queue.
 
     When reading a '-' it removes the minimum element and prints it to
     stdout.
 
     """
-    pq = MinPQ()
+    pq: MinPQ[str] = MinPQ()
     while not stdio.isEmpty():
         item = stdio.readString()
         if item != "-":
             pq.insert(item)
         elif not pq.is_empty():
             print(pq.del_min())
-    print("({} left on pq)".format(pq.size()))
+    print(f"({pq.size()} left on pq)")
 
 
 if __name__ == "__main__":

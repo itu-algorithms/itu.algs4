@@ -2,10 +2,16 @@
 # See README.md for details
 # Python 3
 
+from collections.abc import Iterator
+from typing import Generic, TypeVar
+
+from itu.algs4._types import Comparable
 from itu.algs4.errors.errors import IllegalArgumentException, NoSuchElementException
 
+Key = TypeVar("Key", bound=Comparable)
 
-class IndexMinPQ:
+
+class IndexMinPQ(Generic[Key]):
     """The IndexMinPQ class represents an indexed priority queue of generic
     keys. It supports the usual insert and delete-the-minimum operations, along
     with delete and change-the-key methods. In order to let the client refer to
@@ -26,7 +32,7 @@ class IndexMinPQ:
 
     """
 
-    def __init__(self, max_n):
+    def __init__(self, max_n: int) -> None:
         """Initializes an empty indexed priority queue with indices between 0.
 
         and max_n - 1.
@@ -36,11 +42,11 @@ class IndexMinPQ:
         """
         self.max_n = max_n
         self.n = 0
-        self.keys = [None] * (max_n + 1)
+        self.keys: list[Key | None] = [None] * (max_n + 1)
         self.pq = [0] * (max_n + 1)
         self.qp = [-1] * (max_n + 1)
 
-    def insert(self, i, key):
+    def insert(self, i: int, key: Key) -> None:
         """Associates key with index i.
 
         :param i: an index
@@ -59,7 +65,7 @@ class IndexMinPQ:
         self.keys[i] = key
         self._swim(self.n)
 
-    def contains(self, i):
+    def contains(self, i: int) -> bool:
         """Is i an index on this priority queue?
 
         :param i: an index
@@ -72,7 +78,7 @@ class IndexMinPQ:
             raise IllegalArgumentException("index is not within range")
         return self.qp[i] != -1
 
-    def change_key(self, i, key):
+    def change_key(self, i: int, key: Key) -> None:
         """Change the key associated with index i to the specified value.
 
         :param i: the index of the key to change
@@ -89,7 +95,7 @@ class IndexMinPQ:
         self._swim(self.qp[i])
         self._sink(self.qp[i])
 
-    def decrease_key(self, i, key):
+    def decrease_key(self, i: int, key: Key) -> None:
         """Decrease the key associated with index i to the specified value.
 
         :param i: the index of the key to decrease
@@ -103,14 +109,16 @@ class IndexMinPQ:
             raise IllegalArgumentException("index is not within range")
         if not self.contains(i):
             raise IllegalArgumentException("index is not in the priority queue")
-        if self.keys[i] <= key:
+        old_key = self.keys[i]
+        assert old_key is not None
+        if not old_key > key:
             raise IllegalArgumentException(
                 "calling decrease_key() with given argument would not strictly decrease the key"
             )
         self.keys[i] = key
         self._swim(self.qp[i])
 
-    def increase_key(self, i, key):
+    def increase_key(self, i: int, key: Key) -> None:
         """Increase the key associated with index i to the specified value.
 
         :param i: the index of the key to increase
@@ -124,14 +132,16 @@ class IndexMinPQ:
             raise IllegalArgumentException("index is not within range")
         if not self.contains(i):
             raise NoSuchElementException("index is not in the priority queue")
-        if self.keys[i] >= key:
+        old_key = self.keys[i]
+        assert old_key is not None
+        if not old_key < key:
             raise IllegalArgumentException(
                 "calling increase_key() with given argument would not strictly increase the key"
             )
         self.keys[i] = key
         self._sink(self.qp[i])
 
-    def delete(self, i):
+    def delete(self, i: int) -> None:
         """Remove the key associated with index i.
 
         :param i: the index of the key to remove
@@ -150,7 +160,7 @@ class IndexMinPQ:
         self.keys[i] = None
         self.qp[i] = -1
 
-    def min_index(self):
+    def min_index(self) -> int:
         """
         Returns an index associated with a minimum key.
         :return: an index associated with a minimum key
@@ -161,7 +171,7 @@ class IndexMinPQ:
             raise NoSuchElementException("Priority queue underflow")
         return self.pq[1]
 
-    def min_key(self):
+    def min_key(self) -> Key:
         """
         Returns a minimum key.
         :return: a minimum key
@@ -169,9 +179,11 @@ class IndexMinPQ:
         """
         if self.n == 0:
             raise NoSuchElementException("Priority queue underflow")
-        return self.keys[self.pq[1]]
+        result = self.keys[self.pq[1]]
+        assert result is not None
+        return result
 
-    def del_min(self):
+    def del_min(self) -> int:
         """
         Removes a minimum key and returns its associated index.
         :return: an index associated with a minimum key
@@ -189,7 +201,7 @@ class IndexMinPQ:
         self.pq[self.n + 1] = -1
         return _min
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """Returns True if this priority queue is empty.
 
         :return: True if this priority queue is empty False otherwise
@@ -198,7 +210,7 @@ class IndexMinPQ:
         """
         return self.n == 0
 
-    def size(self):
+    def size(self) -> int:
         """Returns the number of keys on this priority queue.
 
         :return: the number of keys on this priority queue
@@ -207,10 +219,10 @@ class IndexMinPQ:
         """
         return self.n
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.size()
 
-    def key_of(self, i):
+    def key_of(self, i: int) -> Key:
         """Returns the key associated with index i.
 
         :param i: the index of the key to return
@@ -223,9 +235,11 @@ class IndexMinPQ:
             raise IllegalArgumentException("index is out of range")
         if not self.contains(i):
             raise IllegalArgumentException("index is not on the priority queue")
-        return self.keys[i]
+        result = self.keys[i]
+        assert result is not None
+        return result
 
-    def _exch(self, i, j):
+    def _exch(self, i: int, j: int) -> None:
         """Exchanges the position of items at index i and j on the heap.
 
         :param i: index of the first item
@@ -236,7 +250,7 @@ class IndexMinPQ:
         self.qp[self.pq[i]] = i
         self.qp[self.pq[j]] = j
 
-    def _greater(self, i, j):
+    def _greater(self, i: int, j: int) -> bool:
         """Returns True if key at index i on the heap is greater than key at
         index j.
 
@@ -246,9 +260,12 @@ class IndexMinPQ:
         :rtype: bool
 
         """
-        return self.keys[self.pq[i]] > self.keys[self.pq[j]]
+        key_i = self.keys[self.pq[i]]
+        key_j = self.keys[self.pq[j]]
+        assert key_i is not None and key_j is not None
+        return key_i > key_j
 
-    def _swim(self, k):
+    def _swim(self, k: int) -> None:
         """Moves item at index k up to a legal position on the heap.
 
         :param k: Index of the item on the heap to be moved
@@ -258,7 +275,7 @@ class IndexMinPQ:
             self._exch(k, k // 2)
             k = k // 2
 
-    def _sink(self, k):
+    def _sink(self, k: int) -> None:
         """Moves item at index k down to a legal position on the heap.
 
         :param k: Index of the item on the heap to be moved
@@ -273,31 +290,33 @@ class IndexMinPQ:
             self._exch(k, j)
             k = j
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[int]:
         """Iterates over all the items in this priority queue in ascending
         order."""
-        copy = IndexMinPQ(len(self.pq) - 1)
+        copy: IndexMinPQ[Key] = IndexMinPQ(len(self.pq) - 1)
         for i in range(1, self.n + 1):
-            copy.insert(self.pq[i], self.keys[self.pq[i]])
+            key = self.keys[self.pq[i]]
+            assert key is not None
+            copy.insert(self.pq[i], key)
         while not copy.is_empty():
             yield copy.del_min()
 
 
-def main():
+def main() -> None:
     """Inserts a bunch of strings to an indexed priority queue, deletes and
     prints them, inserts them again, and prints them using an iterator."""
     strings = ["it", "was", "the", "best", "of", "times", "it", "was", "the", "worst"]
-    pq = IndexMinPQ(len(strings))
+    pq: IndexMinPQ[str] = IndexMinPQ(len(strings))
     for i in range(len(strings)):
         pq.insert(i, strings[i])
     while not pq.is_empty():
         i = pq.del_min()
-        print("{} {}".format(i, strings[i]))
+        print(f"{i} {strings[i]}")
     print()
     for i in range(len(strings)):
         pq.insert(i, strings[i])
     for i in pq:
-        print("{} {}".format(i, strings[i]))
+        print(f"{i} {strings[i]}")
     while not pq.is_empty():
         pq.del_min()
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import math
 
 from itu.algs4.errors.errors import IllegalArgumentException
@@ -17,7 +19,7 @@ class Edge:
 
     """
 
-    def __init__(self, v, w, weight):
+    def __init__(self, v: int, w: int, weight: float) -> None:
         """Initializes an edge between vertices v and w of the given weight.
 
         :param v: one vertex
@@ -37,7 +39,7 @@ class Edge:
         self._w = w
         self._weight = weight
 
-    def weight(self):
+    def weight(self) -> float:
         """Returns the weight of this edge.
 
         :return: the weight of this edge
@@ -46,7 +48,7 @@ class Edge:
         """
         return self._weight
 
-    def either(self):
+    def either(self) -> int:
         """Returns either endpoint of this edge.
 
         :return: either endpoint of this edge
@@ -55,7 +57,7 @@ class Edge:
         """
         return self._v
 
-    def other(self, vertex):
+    def other(self, vertex: int) -> int:
         """Returns the endpoint of this edge that is different from the given
         vertex.
 
@@ -72,34 +74,40 @@ class Edge:
         else:
             raise IllegalArgumentException("Illegal endpoint")
 
-    def __lt__(self, other):
+    def __lt__(self, other: Edge) -> bool:
         """Checks if this edge has smaller weight than other edge.
 
         :param other: the edge to compare with
-        :return: True if weight of this edge is less than weight of other edge otherwise returns False
+        :return: True if weight of this edge is less than weight of other edge, otherwise False
 
         """
         return self.weight() < other.weight()
 
-    def __gt__(self, other):
+    def __le__(self, other: Edge) -> bool:
+        return self.weight() <= other.weight()
+
+    def __gt__(self, other: Edge) -> bool:
         """Checks if this edge has greater weight than other edge.
 
         :param other: the edge to compare with
-        :return: True if weight of this edge is greater than weight of other edge otherwise returns False
+        :return: True if weight of this edge is greater than weight of other edge, otherwise False
 
         """
         return self.weight() > other.weight()
 
-    def __repr__(self):
+    def __ge__(self, other: Edge) -> bool:
+        return self.weight() >= other.weight()
+
+    def __repr__(self) -> str:
         """Returns a string representation of this edge.
 
         :return: a string representation of this edge
 
         """
-        return "{}-{} {:.5f}".format(self._v, self._w, self._weight)
+        return f"{self._v}-{self._w} {self._weight:.5f}"
 
 
-def main():
+def main() -> None:
     """Creates an edge and prints it."""
     e = Edge(12, 34, 5.67)
     print(e)

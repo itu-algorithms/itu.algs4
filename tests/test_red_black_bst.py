@@ -1,4 +1,5 @@
 import random
+import typing
 import unittest
 
 from itu.algs4.errors.errors import NoSuchElementException
@@ -6,38 +7,38 @@ from itu.algs4.searching.red_black_bst import RedBlackBST
 
 
 class TestRedBlackBSTMethods(unittest.TestCase):
-    def setUp(self):
-        self.st = RedBlackBST()
+    def setUp(self) -> None:
+        self.st: RedBlackBST[int, int] = RedBlackBST()
 
-    def test_empty(self):
+    def test_empty(self) -> None:
         self.assertTrue(self.st.is_empty())
-        self.st.put("spam", 0)
+        self.st.put(0, 0)
         self.assertFalse(self.st.is_empty())
 
-    def test_size(self):
+    def test_size(self) -> None:
         for i in range(10):
             self.assertEqual(i, self.st.size())
-            self.st.put(str(i), i)
+            self.st.put(i, i)
 
         for i in range(10):
             self.assertEqual(10, self.st.size())
-            self.st.put(str(i), i + 1)  # key already there: no change in size
+            self.st.put(i, i + 1)  # key already there: no change in size
 
         for i in reversed(range(10)):
             self.assertEqual(i + 1, self.st.size())
-            self.st.delete(str(i))
+            self.st.delete(i)
 
         self.assertEqual(0, self.st.size())
 
-    def test_rank_select(self):
-        for i in range(0, 2 ** 8 + 2, 2):
+    def test_rank_select(self) -> None:
+        for i in range(0, 2**8 + 2, 2):
             self.st.put(i, i)
             self.assertEqual(0, self.st.min())
             self.assertEqual(i, self.st.max())
             self.assertEqual(i, self.st.select(i // 2))
             self.assertEqual(i // 2, self.st.rank(i))
 
-    def test_floor_and_ceiling(self):
+    def test_floor_and_ceiling(self) -> None:
         self.st.put(0, 0)
         self.st.put(2, 2)
         self.assertEqual(0, self.st.floor(0))
@@ -49,7 +50,7 @@ class TestRedBlackBSTMethods(unittest.TestCase):
         self.assertEqual(2, self.st.ceiling(1))
         self.assertEqual(2, self.st.ceiling(2))
 
-    def test_exceptions(self):
+    def test_exceptions(self) -> None:
         with self.assertRaises(NoSuchElementException):
             self.st.min()
         with self.assertRaises(NoSuchElementException):
@@ -66,46 +67,50 @@ class TestRedBlackBSTMethods(unittest.TestCase):
 
 
 class LargerRedBlackBSTMethods(unittest.TestCase):
-    L = [1, 3, 6, 7, 10, 13, 16]
+    L: typing.ClassVar = [1, 3, 6, 7, 10, 13, 16]
 
-    def setUp(self):
-        self.st = RedBlackBST()
+    def setUp(self) -> None:
+        self.st: RedBlackBST[int, int] = RedBlackBST()
         for x in self.L:
             self.st.put(x, x)
 
-    def test_put_and_get(self):
+    def test_put_and_get(self) -> None:
         st = self.st
         for x in st.keys():
             self.assertEqual(st.get(x), x)
         for x in st.keys():
-            st.put(x, st.get(x) - 1)
+            val = st.get(x)
+            assert val is not None
+            st.put(x, val - 1)
         for x in st.keys():
-            self.assertEqual(st.get(x), x - 1)
+            val = st.get(x)
+            assert val is not None
+            self.assertEqual(val, x - 1)
         self.assertIsNone(st.get(2))
         st.put(2, 2)
         self.assertEqual(2, st.get(2))
 
-    def test_keys(self):
+    def test_keys(self) -> None:
         i = 0
         for k in self.st.keys():
             self.assertEqual(k, self.L[i])
             i += 1
 
-    def test_min(self):
+    def test_min(self) -> None:
         self.assertEqual(self.st.min(), min(self.L))
 
-    def test_max(self):
+    def test_max(self) -> None:
         self.assertEqual(self.st.max(), max(self.L))
 
-    def test_delete_min(self):
+    def test_delete_min(self) -> None:
         self.st.delete_min()
         self.assertEqual(self.st.min(), min(self.L[1:]))
 
-    def test_delete_max(self):
+    def test_delete_max(self) -> None:
         self.st.delete_max()
         self.assertEqual(self.st.max(), max(self.L[:-1]))
 
-    def test_range(self):
+    def test_range(self) -> None:
         T = [6, 7, 10, 13]
         i = 0
         for k in self.st.keys_range(5, 13):
@@ -114,60 +119,64 @@ class LargerRedBlackBSTMethods(unittest.TestCase):
 
 
 class HugeRedBlackBSTMethods(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         random.seed(0)
 
-        self.L = random.sample(range(10 ** 6), 10 ** 4)
+        self.L = random.sample(range(10**6), 10**4)
         self.S = sorted(self.L)
-        self.st = RedBlackBST()
+        self.st: RedBlackBST[int, int] = RedBlackBST()
         for x in self.L:
             self.st.put(x, x)
 
-    def test_put_and_get(self):
+    def test_put_and_get(self) -> None:
         st = self.st
         for x in st.keys():
             self.assertEqual(st.get(x), x)
         for x in st.keys():
-            st.put(x, st.get(x) - 1)
+            val = st.get(x)
+            assert val is not None
+            st.put(x, val - 1)
         for x in st.keys():
-            self.assertEqual(st.get(x), x - 1)
+            val = st.get(x)
+            assert val is not None
+            self.assertEqual(val, x - 1)
 
-    def test_keys(self):
+    def test_keys(self) -> None:
         i = 0
         for k in self.st.keys():
             self.assertEqual(k, self.S[i])
             i += 1
 
-    def test_min(self):
+    def test_min(self) -> None:
         self.assertEqual(self.st.min(), min(self.L))
 
-    def test_max(self):
+    def test_max(self) -> None:
         self.assertEqual(self.st.max(), max(self.L))
 
-    def test_delete_min(self):
+    def test_delete_min(self) -> None:
         self.st.delete_min()
         self.assertEqual(self.st.min(), min(self.S[1:]))
 
-    def test_delete_max(self):
+    def test_delete_max(self) -> None:
         self.st.delete_max()
         self.assertEqual(self.st.max(), max(self.S[:-1]))
 
-    def test_min_priority_queue(self):
+    def test_min_priority_queue(self) -> None:
         i = 0
         while not self.st.is_empty():
             self.assertEqual(self.S[i], self.st.min())
             self.st.delete_min()
             i += 1
 
-    def test_max_priority_queue(self):
+    def test_max_priority_queue(self) -> None:
         i = len(self.S) - 1
         while not self.st.is_empty():
             self.assertEqual(self.S[i], self.st.max())
             self.st.delete_max()
             i -= 1
 
-    def test_flights(self):
-        self.st = RedBlackBST()
+    def test_flights(self) -> None:
+        st: RedBlackBST[str, str] = RedBlackBST()
         schedule = [
             ["09:00:00", "Chicago"],
             ["09:00:03", "Phoenix"],
@@ -189,7 +198,7 @@ class HugeRedBlackBSTMethods(unittest.TestCase):
             ["09:37:44", "Phoenix"],
         ]
         for time, city in schedule:
-            self.st.put(time, city)
+            st.put(time, city)
         for time, city in schedule:
-            self.assertEqual(city, self.st.get(time))
-        self.assertEqual(len(self.st.keys()), len(schedule))
+            self.assertEqual(city, st.get(time))
+        self.assertEqual(len(st.keys()), len(schedule))

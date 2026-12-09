@@ -2,18 +2,15 @@
 # See README.md for details
 # Python 3
 
-import sys
+from __future__ import annotations
+
+from typing import Generic, TypeVar
 
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.stdlib import stdio
 
-try:
-    q = Queue()
-    q.enqueue(1)
-except AttributeError:
-    print("ERROR - Could not import itu.algs4 queue")
-    sys.exit(1)
-
+V = TypeVar("V")
+NodeValue = TypeVar("NodeValue")
 
 """
  *  The TrieST class represents an symbol table of key-value
@@ -39,20 +36,20 @@ except AttributeError:
  """
 
 
-class TrieST(object):
+class TrieST(Generic[V]):
     R = 256  # extended ASCII
 
     # R-way trie node
-    class Node(object):
+    class Node(Generic[NodeValue]):
         R = 256
 
-        def __init__(self):
-            self.val = None
-            self.next = [None] * self.R  # array of nodes of length R
+        def __init__(self) -> None:
+            self.val: NodeValue | None = None
+            self.next: list[TrieST.Node[NodeValue] | None] = [None] * self.R
 
-    def __init__(self):
-        self._root = self.Node()  # root of trie
-        self._n = 0  # number of keys in trie
+    def __init__(self) -> None:
+        self._root: TrieST.Node[V] | None = self.Node()  # root of trie
+        self._n: int = 0  # number of keys in trie
 
     # Returns the value associated with the given key.
     # @param key: the key
@@ -60,7 +57,7 @@ class TrieST(object):
     #     and None if the key is not in the symbol table
     # @raises TypeError if key is None
 
-    def get(self, key):
+    def get(self, key: str) -> V | None:
         x = self._get(self._root, key, 0)
         return None if x is None else x.val
 
@@ -70,10 +67,10 @@ class TrieST(object):
     #     False otherwise
     # @raises TypeError if key is None
 
-    def contains(self, key):
+    def contains(self, key: str) -> bool:
         return self.get(key) is not None
 
-    def _get(self, x, key, d):
+    def _get(self, x: TrieST.Node[V] | None, key: str, d: int) -> TrieST.Node[V] | None:
         if x is None:
             return None
         if d == len(key):
@@ -88,13 +85,13 @@ class TrieST(object):
     # @param val: the value
     # @raises TypeError if key is None
 
-    def put(self, key, val):
+    def put(self, key: str, val: V | None) -> None:
         if val is None:
             self.delete(key)
         else:
             self._root = self._put(self._root, key, val, 0)
 
-    def _put(self, x, key, val, d):
+    def _put(self, x: TrieST.Node[V] | None, key: str, val: V, d: int) -> TrieST.Node[V]:
         if x is None:
             x = self.Node()
         if d == len(key):
@@ -107,15 +104,15 @@ class TrieST(object):
         return x
 
     # @return the number of key-value pairs in this symbol table
-    def size(self):
+    def size(self) -> int:
         return self._n
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.size()
 
     # Is this symbol table empty?
     # @return True if this symbol table is empty and False otherwise
-    def is_empty(self):
+    def is_empty(self) -> bool:
         return self.size() == 0
 
     # Returns all keys in the symbol table as an iterable object.
@@ -123,7 +120,7 @@ class TrieST(object):
     # use the foreach notation: for key in st.keys().
     # @return all keys in the symbol table as an iterable object
 
-    def keys(self):
+    def keys(self) -> Queue[str]:
         return self.keys_with_prefix("")
 
     # Returns all of the keys in the set that start with prefix.
@@ -131,13 +128,13 @@ class TrieST(object):
     # @return all of the keys in the set that start with prefix,
     #     as an iterable
 
-    def keys_with_prefix(self, prefix):
-        results = Queue()
+    def keys_with_prefix(self, prefix: str) -> Queue[str]:
+        results: Queue[str] = Queue()
         x = self._get(self._root, prefix, 0)
         self._collect(x, prefix, results)
         return results
 
-    def _collect(self, x, prefix, results):
+    def _collect(self, x: TrieST.Node[V] | None, prefix: str, results: Queue[str]) -> None:
         if x is None:
             return
         if x.val is not None:
@@ -151,14 +148,16 @@ class TrieST(object):
     # @return all of the keys in the symbol table that match pattern,
     #     as an iterable, where . is treated as a wildcard character.
 
-    def keys_that_match(self, pattern):
-        results = Queue()
+    def keys_that_match(self, pattern: str) -> Queue[str]:
+        results: Queue[str] = Queue()
         self._collect_match(self._root, "", pattern, results)
         return results
 
-    def _collect_match(self, x, prefix, pattern, results):
+    def _collect_match(
+        self, x: TrieST.Node[V] | None, prefix: str, pattern: str, results: Queue[str]
+    ) -> None:
         if x is None:
-            return None
+            return
         d = len(prefix)
         if d == len(pattern) and x.val is not None:
             results.enqueue(prefix)
@@ -166,8 +165,8 @@ class TrieST(object):
             return
         c = pattern[d]
         if c == ".":
-            for c in range(0, self.R):
-                self._collect_match(x.next[c], prefix + chr(c), pattern, results)
+            for ch in range(0, self.R):
+                self._collect_match(x.next[ch], prefix + chr(ch), pattern, results)
         else:
             self._collect_match(x.next[ord(c)], prefix + c, pattern, results)
 
@@ -178,7 +177,7 @@ class TrieST(object):
     #  or None if no such string
     # @raises TypeError if query is None
 
-    def longest_prefix_of(self, query):
+    def longest_prefix_of(self, query: str) -> str | None:
         length = self._longest_prefix_of(self._root, query, 0, -1)
         if length == -1:
             return None
@@ -190,7 +189,7 @@ class TrieST(object):
     # assuming the first d character match and we have already
     # found a prefix match of given length (-1 if no such match)
 
-    def _longest_prefix_of(self, x, query, d, length):
+    def _longest_prefix_of(self, x: TrieST.Node[V] | None, query: str, d: int, length: int) -> int:
         if x is None:
             return length
         if x.val is not None:
@@ -204,10 +203,10 @@ class TrieST(object):
     # @param key the key
     # @raises TypeError if key is None
 
-    def delete(self, key):
+    def delete(self, key: str) -> None:
         self._root = self._delete(self._root, key, 0)
 
-    def _delete(self, x, key, d):
+    def _delete(self, x: TrieST.Node[V] | None, key: str, d: int) -> TrieST.Node[V] | None:
         if x is None:
             return None
         if d == len(key):
@@ -221,14 +220,14 @@ class TrieST(object):
         # remove subtrie rooted at x if it is completely empty
         if x.val is not None:
             return x
-        for c in range(0, self.R):
-            if x.next[c] is not None:
+        for ch in range(0, self.R):
+            if x.next[ch] is not None:
                 return x
         return None
 
 
-def test():
-    st = TrieST()
+def test() -> None:
+    st: TrieST[int] = TrieST()
     st.put("abc", 0)
     keys = [k for k in st.keys()]
     assert keys == ["abc"]
@@ -254,7 +253,7 @@ def test():
 
 if __name__ == "__main__":
     test()
-    st = TrieST()
+    st: TrieST[int] = TrieST()
     i = 0
     print("Insert keys (Ctrl-D to stop):")
     while not stdio.isEmpty():
@@ -265,7 +264,7 @@ if __name__ == "__main__":
     if st.size() < 100:
         print('keys(""):')
         for key in st.keys():
-            print("{} {}".format(key, st.get(key)))
+            print(f"{key} {st.get(key)}")
         print()
     print('longest_prefix_of("shellsort"):')
     print(st.longest_prefix_of("shellsort"))
@@ -278,5 +277,5 @@ if __name__ == "__main__":
         print(s)
     print()
     print('keys_that_match("he.l.")')
-    for s in st.keys_that_match("he.l."):
+    for _ in st.keys_that_match("he.l."):
         print()

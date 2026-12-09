@@ -1,6 +1,8 @@
 # Created for BADS 2018
 # See README.md for details
 # This is python3
+from __future__ import annotations
+
 from math import sqrt
 
 from itu.algs4.searching.seperate_chaining_hst import SeparateChainingHashST
@@ -18,16 +20,16 @@ class SparseVector:
 
     """
 
-    def __init__(self, d):
+    def __init__(self, d: int) -> None:
         """Initializes a d-dimensional zero vector.
 
         :param d: the dimension of the vector
 
         """
-        self.d = d
-        self.st = SeparateChainingHashST()
+        self.d: int = d
+        self.st: SeparateChainingHashST[int, float] = SeparateChainingHashST()
 
-    def put(self, i, value):
+    def put(self, i: int, value: float) -> None:
         """Sets the ith coordinate of this vector to the specified value.
 
         :param i: the index
@@ -42,7 +44,7 @@ class SparseVector:
         else:
             self.st.put(i, value)
 
-    def get(self, i):
+    def get(self, i: int) -> float:
         """Returns the ith coordinate of this vector.
 
         :param i: the index
@@ -53,11 +55,13 @@ class SparseVector:
         if i < 0 or i >= self.d:
             raise ValueError("Illegal index")
         if self.st.contains(i):
-            return self.st.get(i)
+            val = self.st.get(i)
+            assert isinstance(val, float)
+            return val
         else:
             return 0.0
 
-    def nnz(self):
+    def nnz(self) -> int:
         """Returns the number of nonzero entries in this vector.
 
         :returns: the number of nonzero entries in this vector.
@@ -65,7 +69,7 @@ class SparseVector:
         """
         return self.st.size()
 
-    def dimension(self):
+    def dimension(self) -> int:
         """Returns the dimension of this vector.
 
         :returns: the dimension of this vector.
@@ -73,7 +77,7 @@ class SparseVector:
         """
         return self.d
 
-    def dot(self, that):
+    def dot(self, that: SparseVector) -> float:
         """Returns the inner product of this vector with the specified vector.
 
         :param that: the other vector
@@ -83,20 +87,20 @@ class SparseVector:
         """
         if self.d != that.d:
             raise ValueError("Vector lengths disagree")
-        sum = 0.0
+        sum_val = 0.0
 
         # iterate over the vector with the fewest nonzeroes
         if self.st.size() <= that.st.size():
             for i in self.st.keys():
                 if that.st.contains(i):
-                    sum += self.get(i) * that.get(i)
+                    sum_val += self.get(i) * that.get(i)
         else:
             for i in that.st.keys():
                 if self.st.contains(i):
-                    sum += self.get(i) * that.get(i)
-        return sum
+                    sum_val += self.get(i) * that.get(i)
+        return sum_val
 
-    def magnitude(self):
+    def magnitude(self) -> float:
         """Returns the magnitude of this vector. This is also known as the L2 norm or
         the Euclidean norm.
 
@@ -105,7 +109,7 @@ class SparseVector:
         """
         return sqrt(self.dot(self))
 
-    def scale(self, alpha):
+    def scale(self, alpha: float) -> SparseVector:
         """Returns the scalar-vector product of this vector with the specified
         scalar.
 
@@ -113,12 +117,12 @@ class SparseVector:
         :returns: the scalar-vector product of this vector with the specified scalar
 
         """
-        c = SparseVector(self.d)
+        c: SparseVector = SparseVector(self.d)
         for i in self.st.keys():
             c.put(i, alpha * self.get(i))
         return c
 
-    def plus(self, that):
+    def plus(self, that: SparseVector) -> SparseVector:
         """Returns the sum of this vector and the specified vector.
 
         :param that: the vector to add to this vector
@@ -128,18 +132,18 @@ class SparseVector:
         """
         if self.d != that.d:
             raise ValueError("Vector lengths disagree")
-        c = SparseVector(self.d)
+        c: SparseVector = SparseVector(self.d)
         for i in self.st.keys():
             c.put(i, self.get(i))
         for i in that.st.keys():
             c.put(i, that.get(i) + c.get(i))
         return c
 
-    def __repr__(self):
-        return "".join(("(%s,%s)" % (str(i), self.st.get(i))) for i in self.st.keys())
+    def __repr__(self) -> str:
+        return "".join((f"({i!s},{self.st.get(i)})") for i in self.st.keys())
 
 
-def main():
+def main() -> None:
     """Unit tests the SparseVector data type."""
     a = SparseVector(10)
     b = SparseVector(10)
@@ -149,10 +153,10 @@ def main():
     a.put(6, 0.00)
     b.put(3, 0.60)
     b.put(4, 0.90)
-    print("a       = {}".format(a))
-    print("b       = {}".format(b))
-    print("a dot b = {}".format(a.dot(b)))
-    print("a + b   = {}".format(a.plus(b)))
+    print(f"a       = {a}")
+    print(f"b       = {b}")
+    print(f"a dot b = {a.dot(b)}")
+    print(f"a + b   = {a.plus(b)}")
 
 
 if __name__ == "__main__":

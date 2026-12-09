@@ -2,10 +2,16 @@
 # see README.md for details
 # This is python3
 
+from typing import Generic, TypeVar
+
+from itu.algs4._types import Comparable
 from itu.algs4.fundamentals.queue import Queue
 
+K = TypeVar("K", bound=Comparable)
+V = TypeVar("V")
 
-class BinarySearchST:
+
+class BinarySearchST(Generic[K, V]):
     """The BST class represents an ordered symbol table of generic key-value
     pairs. It supports the usual put, get, contains, delete, size, and is-empty
     methods. It also provides ordered methods for finding the minimum, maximum,
@@ -30,22 +36,22 @@ class BinarySearchST:
 
     _INIT_CAPACITY = 2
 
-    def __init__(self, capacity=_INIT_CAPACITY):
+    def __init__(self, capacity: int = _INIT_CAPACITY) -> None:
         """Initializes an empty symbol table with the specified initial
         capacity.
 
         :param capacity: the maximum capacity
 
         """
-        self._keys = [None] * capacity
-        self._vals = [None] * capacity
+        self._keys: list[K | None] = [None] * capacity
+        self._vals: list[V | None] = [None] * capacity
         self._n = 0
 
-    def _resize(self, capacity):
+    def _resize(self, capacity: int) -> None:
         # resize the underlying "arrays"
         assert capacity >= self._n
-        tempk = [None] * capacity
-        tempv = [None] * capacity
+        tempk: list[K | None] = [None] * capacity
+        tempv: list[V | None] = [None] * capacity
         for i in range(self._n):
             tempk[i] = self._keys[i]
             tempv[i] = self._vals[i]
@@ -53,7 +59,7 @@ class BinarySearchST:
         self._vals = tempv
         self._keys = tempk
 
-    def size(self):
+    def size(self) -> int:
         """Returns the number of key-value pairs in this symbol table.
 
         :returns: the number of key-value pairs in this symbol table
@@ -61,10 +67,10 @@ class BinarySearchST:
         """
         return self._n
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.size()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """Returns True if this symbol table is empty.
 
         :returns: True if this symbol table is empty
@@ -73,7 +79,7 @@ class BinarySearchST:
         """
         return self.size() == 0
 
-    def contains(self, key):
+    def contains(self, key: K) -> bool:
         """Does this symbol table contain the given key?
 
         :param key: the key
@@ -86,7 +92,7 @@ class BinarySearchST:
             raise ValueError("argument to contains() is None")
         return self.get(key) is not None
 
-    def get(self, key):
+    def get(self, key: K) -> V | None:
         """Returns the value associated with the given key in this symbol
         table.
 
@@ -105,7 +111,7 @@ class BinarySearchST:
             return self._vals[i]
         return None
 
-    def rank(self, key):
+    def rank(self, key: K) -> int:
         """Returns the number of keys in this symbol table strictly less than
         key.
 
@@ -121,15 +127,17 @@ class BinarySearchST:
         hi = self._n - 1
         while lo <= hi:
             mid = int(lo + (hi - lo) / 2)
-            if key < self._keys[mid]:
+            mid_key = self._keys[mid]
+            assert mid_key is not None
+            if key < mid_key:
                 hi = mid - 1
-            elif key > self._keys[mid]:
+            elif mid_key < key:
                 lo = mid + 1
             else:
                 return mid
         return lo
 
-    def put(self, key, val):
+    def put(self, key: K, val: V) -> None:
         """Inserts the specified key-value pair into the symbol table,
         overwriting the old value with the new value if the symbol table
         already contains the specified key. Deletes the specified key (and its
@@ -171,7 +179,7 @@ class BinarySearchST:
 
         assert self._check()
 
-    def delete(self, key):
+    def delete(self, key: K) -> None:
         """Removes the specified key and associated value from this symbol
         table (if the key is in the symbol table).
 
@@ -209,7 +217,7 @@ class BinarySearchST:
 
         assert self._check()
 
-    def deleteMin(self):
+    def deleteMin(self) -> None:
         """Removes the smallest key and associated value from this symbol
         table.
 
@@ -220,7 +228,7 @@ class BinarySearchST:
             raise ValueError("Symbol table underflow error")
         self.delete(self.min())
 
-    def deleteMax(self):
+    def deleteMax(self) -> None:
         """Removes the largest key and associated value from this symbol table.
 
         :raises ValueError: if the symbol table is empty
@@ -234,7 +242,7 @@ class BinarySearchST:
     #                    Ordered symbol table methods.
     # *************************************************************************
 
-    def min(self):
+    def min(self) -> K:
         """Returns the smallest key in this symbol table.
 
         :returns: the smallest key in this symbol table
@@ -243,9 +251,11 @@ class BinarySearchST:
         """
         if self.is_empty():
             raise ValueError("called min() with empty symbol table")
-        return self._keys[0]
+        result = self._keys[0]
+        assert result is not None
+        return result
 
-    def max(self):
+    def max(self) -> K:
         """Returns the largest key in this symbol table.
 
         :returns: the largest key in this symbol table
@@ -254,9 +264,11 @@ class BinarySearchST:
         """
         if self.is_empty():
             raise ValueError("called max() with empty symbol table")
-        return self._keys[self._n - 1]
+        result = self._keys[self._n - 1]
+        assert result is not None
+        return result
 
-    def select(self, k):
+    def select(self, k: int) -> K:
         """Return the kth smallest key in this symbol table.
 
         :param k: the order statistic
@@ -265,11 +277,13 @@ class BinarySearchST:
 
         """
         if k < 0 or k >= self.size():
-            raise ValueError("called select() with invalid argument: {}".format(k))
+            raise ValueError(f"called select() with invalid argument: {k}")
 
-        return self._keys[k]
+        result = self._keys[k]
+        assert result is not None
+        return result
 
-    def floor(self, key):
+    def floor(self, key: K) -> K | None:
         """Returns the largest key in this symbol table less than or equal to
         key.
 
@@ -283,13 +297,17 @@ class BinarySearchST:
             raise ValueError("argument to floor() is None")
         i = self.rank(key)
         if i < self._n and key == self._keys[i]:
-            return self._keys[i]
+            result = self._keys[i]
+            assert result is not None
+            return result
         if i == 0:
             return None
         else:
-            return self._keys[i - 1]
+            result = self._keys[i - 1]
+            assert result is not None
+            return result
 
-    def ceiling(self, key):
+    def ceiling(self, key: K) -> K | None:
         """Returns the smallest key in this symbol table greater than or equal
         to key.
 
@@ -305,9 +323,11 @@ class BinarySearchST:
         if i == self._n:
             return None
         else:
-            return self._keys[i]
+            result = self._keys[i]
+            assert result is not None
+            return result
 
-    def size_between(self, lo, hi):
+    def size_between(self, lo: K, hi: K) -> int:
         """Returns the number of keys in this symbol table in the specified
         range.
 
@@ -330,7 +350,7 @@ class BinarySearchST:
         else:
             return self.rank(hi) - self.rank(lo)
 
-    def keys(self):
+    def keys(self) -> Queue[K]:
         """
         Returns all keys in this symbol table as an  Iterable.
         To iterate over all of the keys in the symbol table named  st,
@@ -340,7 +360,7 @@ class BinarySearchST:
         """
         return self.keys_between(self.min(), self.max())
 
-    def keys_between(self, lo, hi):
+    def keys_between(self, lo: K | None, hi: K | None) -> Queue[K]:
         """Returns all keys in this symbol table in the given range, as an
         Iterable.
 
@@ -356,43 +376,52 @@ class BinarySearchST:
         if hi is None:
             raise ValueError("second argument to keys() is None")
 
-        queue = Queue()
+        queue: Queue[K] = Queue()
         if lo > hi:
             return queue
 
         i = self.rank(lo)
         end = self.rank(hi)
         while i < end:
-            queue.enqueue(self._keys[i])
+            key = self._keys[i]
+            assert key is not None
+            queue.enqueue(key)
             i += 1
 
         if self.contains(hi):
-            queue.enqueue(self._keys[self.rank(hi)])
+            key = self._keys[self.rank(hi)]
+            assert key is not None
+            queue.enqueue(key)
         return queue
 
     # *************************************************************************
     #                    Check internal invariants.
     # *************************************************************************
 
-    def _check(self):
+    def _check(self) -> bool:
         return self._is_sorted() and self._rank_check()
 
-    def _is_sorted(self):
+    def _is_sorted(self) -> bool:
         # are the items in the array in ascending order?
         i = 1
         while i < self.size():
-            if self._keys[i] < self._keys[i - 1]:
+            key_i = self._keys[i]
+            key_i_minus_1 = self._keys[i - 1]
+            assert key_i is not None and key_i_minus_1 is not None
+            if key_i < key_i_minus_1:
                 return False
             i += 1
         return True
 
-    def _rank_check(self):
+    def _rank_check(self) -> bool:
         # check that rank(select(i)) = i
         for i in range(self.size()):
             if i != self.rank(self.select(i)):
                 return False
         for i in range(self.size()):
-            if self._keys[i] != self.select(self.rank(self._keys[i])):
+            key = self._keys[i]
+            assert key is not None
+            if key != self.select(self.rank(key)):
                 return False
         return True
 
@@ -400,7 +429,7 @@ class BinarySearchST:
 if __name__ == "__main__":
     from itu.algs4.stdlib import stdio
 
-    st = BinarySearchST()
+    st: BinarySearchST[str, int] = BinarySearchST()
     i = 0
     while not stdio.isEmpty():
         key = stdio.readString()
@@ -408,4 +437,6 @@ if __name__ == "__main__":
         i += 1
 
     for s in st.keys():
-        stdio.writef("%s %i\n", s, st.get(s))
+        val = st.get(s)
+        assert val is not None
+        stdio.writef("%s %i\n", s, val)

@@ -31,7 +31,7 @@ class NFA:
 
     """
 
-    def __init__(self, regex):
+    def __init__(self, regex: str) -> None:
         """Initializes the NFA from the specified regular expression.
 
         :param regex: the regular expression
@@ -40,7 +40,7 @@ class NFA:
         self.regex = regex
         m = len(regex)
         self.m = m
-        ops = Stack()
+        ops: Stack[int] = Stack()
         graph = Digraph(m + 1)
         for i in range(0, m):
             lp = i
@@ -57,7 +57,7 @@ class NFA:
                 elif regex[or_] == "(":
                     lp = or_
                 else:
-                    assert False
+                    raise AssertionError()
             if i < m - 1 and regex[i + 1] == "*":
                 graph.add_edge(lp, i + 1)
                 graph.add_edge(i + 1, lp)
@@ -67,7 +67,7 @@ class NFA:
             raise ValueError("Invalid regular expression")
         self.graph = graph
 
-    def recognizes(self, txt):
+    def recognizes(self, txt: str) -> bool:
         """Returns True if the text is matched by the regular expression.
 
         :param txt: the text
@@ -79,7 +79,7 @@ class NFA:
         graph = self.graph
         m = self.m
         dfs = DirectedDFS(graph, 0)
-        pc = Bag()
+        pc: Bag[int] = Bag()
         for v in range(0, graph.V()):
             if dfs.is_marked(v):
                 pc.add(v)
@@ -87,12 +87,12 @@ class NFA:
         # Compute possible NFA states for txt[i+1]
         for i in range(0, len(txt)):
             if txt[i] == "*" or txt[i] == "|" or txt[i] == "(" or txt[i] == ")":
-                raise ValueError("text contains the metacharacter '{}'".format(txt[i]))
-            match = Bag()
+                raise ValueError(f"text contains the metacharacter '{txt[i]}'")
+            match: Bag[int] = Bag()
             for v in pc:
                 if v == m:
                     continue
-                if regex[v] == txt[i] or regex[i] == ".":
+                if regex[v] == txt[i] or regex[v] == ".":
                     match.add(v + 1)
             dfs = DirectedDFS(graph, *match)
             pc = Bag()
@@ -105,12 +105,12 @@ class NFA:
         for v in pc:
             if v == m:
                 return True
-            return False
+        return False
 
 
-def main():
+def main() -> None:
     """Unit tests the NFA data type."""
-    regex = "({})".format(sys.argv[1])
+    regex = f"({sys.argv[1]})"
     txt = sys.argv[2]
     nfa = NFA(regex)
     print(nfa.recognizes(txt))

@@ -3,15 +3,13 @@
 # Python 3
 
 import sys
-from abc import abstractmethod
-from typing import Generic, Optional, TypeVar
+from typing import Generic, TypeVar
 
-from typing_extensions import Protocol
-
+from .._types import Comparable
 from ..errors.errors import IllegalArgumentException, NoSuchElementException
 from ..fundamentals.queue import Queue
 
-sys.setrecursionlimit(10 ** 5)
+sys.setrecursionlimit(10**5)
 
 """
 The BST class represents an ordered symbol table of generic
@@ -29,28 +27,22 @@ For additional details and documentation, see Section 3.2 of Algorithms,
 
 
 Val = TypeVar("Val")
-Key = TypeVar("Key", bound="Comparable")
-
-
-class Comparable(Protocol):
-    @abstractmethod
-    def __lt__(self: Key, other: Key) -> bool:
-        pass
+Key = TypeVar("Key", bound=Comparable)
 
 
 class Node(Generic[Key, Val]):
-    def __init__(self, key: Key, value: Optional[Val], size: int):
-        self.left: Optional[Node[Key, Val]] = None  # root of left subtree
-        self.right: Optional[Node[Key, Val]] = None  # root of right subtree
+    def __init__(self, key: Key, value: Val | None, size: int):
+        self.left: Node[Key, Val] | None = None  # root of left subtree
+        self.right: Node[Key, Val] | None = None  # root of right subtree
         self.key: Key = key  # sorted by key
-        self.value: Optional[Val] = value  # associated data
+        self.value: Val | None = value  # associated data
         self.size: int = size  # number of nodes in subtree
 
 
 class BST(Generic[Key, Val]):
     def __init__(self) -> None:
         """Initialises empty symbol table."""
-        self._root: Optional[Node[Key, Val]] = None  # root of BST
+        self._root: Node[Key, Val] | None = None  # root of BST
 
     def is_empty(self) -> bool:
         """Returns true if this symbol table is empty."""
@@ -72,7 +64,7 @@ class BST(Generic[Key, Val]):
     def __len__(self) -> int:
         return self.size()
 
-    def _size(self, node: Optional[Node[Key, Val]]) -> int:
+    def _size(self, node: Node[Key, Val] | None) -> int:
         """Returns the number of key-value pairs in BST rooted at node.
 
         :param node: The node which act as root
@@ -83,17 +75,17 @@ class BST(Generic[Key, Val]):
         else:
             return node.size
 
-    def get(self, key: Key) -> Optional[Val]:
+    def get(self, key: Key) -> Val | None:
         """Returns the value associated with the given key.
 
         :param key: The key whose value is returned
         :return: the value associated with the given key if the key
-        is in the symbol table, None otherwise
+            is in the symbol table, None otherwise
 
         """
         return self._get(self._root, key)
 
-    def _get(self, node: Optional[Node[Key, Val]], key: Key) -> Optional[Val]:
+    def _get(self, node: Node[Key, Val] | None, key: Key) -> Val | None:
         if node is None:
             return None
         else:
@@ -104,7 +96,7 @@ class BST(Generic[Key, Val]):
             else:
                 return node.value
 
-    def put(self, key: Key, value: Optional[Val]) -> None:
+    def put(self, key: Key, value: Val | None) -> None:
         """Inserts the specified key-value pair into the symbol table,
         overwriting the old value with the new value if the symbol table
         already contains the specified key. Deletes the specified key (and its
@@ -119,9 +111,7 @@ class BST(Generic[Key, Val]):
             return
         self._root = self._put(self._root, key, value)
 
-    def _put(
-        self, node: Optional[Node[Key, Val]], key: Key, value: Optional[Val]
-    ) -> Node[Key, Val]:
+    def _put(self, node: Node[Key, Val] | None, key: Key, value: Val | None) -> Node[Key, Val]:
         if node is None:
             newnode: Node[Key, Val] = Node(key, value, 1)
             return newnode
@@ -144,7 +134,7 @@ class BST(Generic[Key, Val]):
             assert self._root is not None
             self._root = self._delete_min(self._root)
 
-    def _delete_min(self, node: Node[Key, Val]) -> Optional[Node[Key, Val]]:
+    def _delete_min(self, node: Node[Key, Val]) -> Node[Key, Val] | None:
         if node.left is None:
             return node.right
         else:
@@ -161,7 +151,7 @@ class BST(Generic[Key, Val]):
             assert self._root is not None
             self._root = self._delete_max(self._root)
 
-    def _delete_max(self, node: Node[Key, Val]) -> Optional[Node[Key, Val]]:
+    def _delete_max(self, node: Node[Key, Val]) -> Node[Key, Val] | None:
         if node.right is None:
             return node.left
         else:
@@ -174,9 +164,7 @@ class BST(Generic[Key, Val]):
         table (if the key is in this symbol table)"""
         self._root = self._delete(self._root, key)
 
-    def _delete(
-        self, node: Optional[Node[Key, Val]], key: Key
-    ) -> Optional[Node[Key, Val]]:
+    def _delete(self, node: Node[Key, Val] | None, key: Key) -> Node[Key, Val] | None:
         if node is None:
             return None
         else:
@@ -239,9 +227,7 @@ class BST(Generic[Key, Val]):
         else:
             return node.key
 
-    def _floor(
-        self, node: Optional[Node[Key, Val]], key: Key
-    ) -> Optional[Node[Key, Val]]:
+    def _floor(self, node: Node[Key, Val] | None, key: Key) -> Node[Key, Val] | None:
         if node is None:
             return None
         elif key == node.key:
@@ -265,9 +251,7 @@ class BST(Generic[Key, Val]):
         else:
             return node.key
 
-    def _ceiling(
-        self, node: Optional[Node[Key, Val]], key: Key
-    ) -> Optional[Node[Key, Val]]:
+    def _ceiling(self, node: Node[Key, Val] | None, key: Key) -> Node[Key, Val] | None:
         if node is None:
             return None
         elif key == node.key:
@@ -297,9 +281,7 @@ class BST(Generic[Key, Val]):
         self._range_keys(self._root, queue, lo, hi)
         return queue
 
-    def _range_keys(
-        self, node: Optional[Node[Key, Val]], queue: Queue[Key], lo: Key, hi: Key
-    ) -> None:
+    def _range_keys(self, node: Node[Key, Val] | None, queue: Queue[Key], lo: Key, hi: Key) -> None:
         if node is None:
             return
         elif lo < node.key:
@@ -318,9 +300,7 @@ class BST(Generic[Key, Val]):
 
         """
         if k < 0 or k >= self.size():
-            raise IllegalArgumentException(
-                "argument to select() is invalid: {}".format(k)
-            )
+            raise IllegalArgumentException(f"argument to select() is invalid: {k}")
         assert self._root is not None
         x = self._select(self._root, k)
         return x.key
@@ -354,7 +334,7 @@ class BST(Generic[Key, Val]):
             raise IllegalArgumentException("argument to rank() is None")
         return self._rank(key, self._root)
 
-    def _rank(self, key: Key, x: Optional[Node[Key, Val]]) -> int:
+    def _rank(self, key: Key, x: Node[Key, Val] | None) -> int:
         """Returns the number of keys less than key in the subtree rooted at x.
 
         :rtype: int
@@ -375,15 +355,11 @@ class BST(Generic[Key, Val]):
         :param lo: minimum endpoint
         :param hi: maximum endpoint
         :return: the number of keys in the symbol table between lo
-        (inclusive) and hi (inclusive)
+            (inclusive) and hi (inclusive)
         :rtype: int
         :raises IllegalArgumentException: if either lo or hi is None
 
         """
-        if lo is None:
-            return IllegalArgumentException("first argument to size() is None")
-        if hi is None:
-            return IllegalArgumentException("second argument to size() is None")
         if lo > hi:
             return 0
         if self.contains(hi):
@@ -395,7 +371,7 @@ class BST(Generic[Key, Val]):
         """Returns the height of the BST (for debugging)"""
         return self._height(self._root)
 
-    def _height(self, node: Optional[Node[Key, Val]]) -> int:
+    def _height(self, node: Node[Key, Val] | None) -> int:
         if node is None:
             return -1
         else:
@@ -403,7 +379,7 @@ class BST(Generic[Key, Val]):
 
     def level_order(self) -> Queue[Key]:
         """Returns the keys in the BST in level order (for debugging)"""
-        queue: Queue[Optional[Node[Key, Val]]] = Queue()
+        queue: Queue[Node[Key, Val] | None] = Queue()
         keys: Queue[Key] = Queue()
         queue.enqueue(self._root)
         while len(queue) > 0:

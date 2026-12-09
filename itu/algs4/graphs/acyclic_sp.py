@@ -5,6 +5,8 @@
 import math
 
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.graphs.directed_edge import DirectedEdge
+from itu.algs4.graphs.edge_weighted_digraph import EdgeWeightedDigraph
 from itu.algs4.graphs.topological import Topological
 
 
@@ -22,7 +24,7 @@ class AcyclicSP:
 
     """
 
-    def __init__(self, G, s):
+    def __init__(self, G: EdgeWeightedDigraph, s: int) -> None:
         """Computes a shortest paths tree from s to every other vertex in the
         directed acyclic graph G.
 
@@ -32,13 +34,15 @@ class AcyclicSP:
         :raises ValueError: unless 0 <= s < V
 
         """
-        self._dist_to = [0] * G.V()  # _dist_to[v] = distance  of shortest s->v path
-        self._edge_to = [None] * G.V()  # _edge_to[v] = last edge on shortest s->v path
+        self._dist_to: list[float] = [
+            math.inf
+        ] * G.V()  # _dist_to[v] = distance  of shortest s->v path
+        self._edge_to: list[DirectedEdge | None] = [
+            None
+        ] * G.V()  # _edge_to[v] = last edge on shortest s->v path
 
         self._validate_vertex(s)
 
-        for v in range(G.V()):
-            self._dist_to[v] = math.inf
         self._dist_to[s] = 0.0
 
         # visit vertices in toplogical order
@@ -46,11 +50,13 @@ class AcyclicSP:
         if not topological.has_order():
             raise ValueError("Digraph is not acyclic.")
 
-        for v in topological.order():
-            for e in G.adj(v):
-                self._relax(e)
+        order = topological.order()
+        if order is not None:
+            for v in order:
+                for e in G.adj(v):
+                    self._relax(e)
 
-    def _relax(self, e):
+    def _relax(self, e: DirectedEdge) -> None:
         v = e.from_vertex()
         w = e.to_vertex()
 
@@ -58,7 +64,7 @@ class AcyclicSP:
             self._dist_to[w] = self._dist_to[v] + e.weight()
             self._edge_to[w] = e
 
-    def dist_to(self, v):
+    def dist_to(self, v: int) -> float:
         """Returns the length of a shortest path from the source vertex s to
         vertex v.
 
@@ -71,7 +77,7 @@ class AcyclicSP:
         self._validate_vertex(v)
         return self._dist_to[v]
 
-    def has_path_to(self, v):
+    def has_path_to(self, v: int) -> bool:
         """Is there a path from the source vertex s to vertex v?
 
         :param v: the destination vertex
@@ -83,7 +89,7 @@ class AcyclicSP:
         self._validate_vertex(v)
         return self._dist_to[v] < math.inf
 
-    def path_to(self, v):
+    def path_to(self, v: int) -> Stack[DirectedEdge] | None:
         """Returns a shortest path from the source vertex s to vertex v.
 
         :param v: the destination vertex
@@ -95,18 +101,18 @@ class AcyclicSP:
         self._validate_vertex(v)
         if not self.has_path_to(v):
             return None
-        path = Stack()
+        path: Stack[DirectedEdge] = Stack()
         e = self._edge_to[v]
         while e is not None:
             path.push(e)
             e = self._edge_to[e.from_vertex()]
         return path
 
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         # raise an ValueError unless 0 <= v < V
         V = len(self._dist_to)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":
@@ -125,8 +131,10 @@ if __name__ == "__main__":
     for v in range(G.V()):
         if sp.has_path_to(v):
             stdio.writef("%d to %d (%.2f)  ", s, v, sp.dist_to(v))
-            for e in sp.path_to(v):
-                stdio.writef("%s\t", e.__repr__())
+            path = sp.path_to(v)
+            if path is not None:
+                for e in path:
+                    stdio.writef("%s\t", e.__repr__())
             stdio.writeln()
         else:
             stdio.writef("%d to %d no path\n", s, v)

@@ -2,6 +2,8 @@
 # see README.md for details
 # This is python3
 
+from itu.algs4.graphs.graph import Graph
+
 
 class DepthFirstSearch:
     """The DepthFirstSearch class represents a data type for determining the
@@ -15,7 +17,7 @@ class DepthFirstSearch:
 
     """
 
-    def __init__(self, G, s):
+    def __init__(self, G: Graph, s: int) -> None:
         """Computes the vertices in graph G that are connected to the source
         vertex s.
 
@@ -29,7 +31,7 @@ class DepthFirstSearch:
         self._validateVertex(s)
         self._dfs(G, s)
 
-    def _dfs(self, G, v):
+    def _dfs(self, G: Graph, v: int) -> None:
         # depth first search from v
         self._marked[v] = True
         self._count += 1
@@ -37,7 +39,7 @@ class DepthFirstSearch:
             if not self._marked[w]:
                 self._dfs(G, w)
 
-    def marked(self, v):
+    def marked(self, v: int) -> bool:
         """Is there a path between the source vertex s and vertex v?
 
         :param v: the vertex
@@ -48,7 +50,7 @@ class DepthFirstSearch:
         self._validateVertex(v)
         return self._marked[v]
 
-    def count(self):
+    def count(self) -> int:
         """Returns the number of vertices connected to the source vertex s.
 
         :returns: the number of vertices connected to the source vertex s
@@ -56,17 +58,16 @@ class DepthFirstSearch:
         """
         return self._count
 
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         # throw an ValueError unless 0 <= v < V
         V = len(self._marked)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":
     import sys
 
-    from itu.algs4.graphs.graph import Graph
     from itu.algs4.stdlib import stdio
     from itu.algs4.stdlib.instream import InStream
 

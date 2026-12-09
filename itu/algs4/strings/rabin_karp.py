@@ -5,9 +5,7 @@ import math
 import random
 
 
-# The following part is borrowed from https://langui.sh/2009/03/07/generating-very-large-primes/
-# in an effort to implement the missing long_random_prime() function
-def _rabin_miller(n):
+def _rabin_miller(n: int) -> bool:
     s = n - 1
     t = 0
     while s & 1 == 0:
@@ -16,10 +14,7 @@ def _rabin_miller(n):
     k = 0
     while k < 128:
         a = random.randrange(2, n - 1)
-        # a^s is computationally infeasible.  we need a more intelligent approach
-        # v = (a**s)%n
-        # python's core math module can do modular exponentiation
-        v = pow(a, s, n)  # where values are (num,exp,mod)
+        v = pow(a, s, n)
         if v != 1:
             i = 0
             while v != (n - 1):
@@ -27,16 +22,13 @@ def _rabin_miller(n):
                     return False
                 else:
                     i = i + 1
-                    v = (v ** 2) % n
+                    v = (v**2) % n
         k += 2
     return True
 
 
-def _is_prime(n):
-    # lowPrimes is all primes (sans 2, which is covered by the bitwise and operator)
-    # under 1000. taking n modulo each lowPrime allows us to remove a huge chunk
-    # of composite numbers from our potential pool without resorting to Rabin-Miller
-    lowPrimes = [
+def _is_prime(n: int) -> bool:
+    lowPrimes: list[int] = [
         3,
         5,
         7,
@@ -216,24 +208,21 @@ def _is_prime(n):
     return False
 
 
-def long_random_prime(k):
+def long_random_prime(k: int) -> int:
     """Generates a random prime.
 
     :param k: the desired bit length of the prime
     :returns: a random prime of bit length k
 
     """
-    # k is the desired bit length
-    r = 100 * (math.log(k, 2) + 1)  # number of attempts max
+    r = int(100 * (math.log(k, 2) + 1))
     r_ = r
     while r > 0:
-        # randrange is mersenne twister and is completely deterministic
-        # unusable for serious crypto purposes
         n = random.randrange(2 ** (k - 1), 2 ** (k))
         r -= 1
         if _is_prime(n):
             return n
-    return "Failure after " + r_ + " tries."
+    return r_
 
 
 class RabinKarp:
@@ -245,31 +234,33 @@ class RabinKarp:
 
     """
 
-    def __init__(self, pat):
+    def __init__(self, pat: str) -> None:
         """Preprocesses the pattern string.
 
         :param pat: the pattern string
 
         """
-        self.M = len(pat)
-        self.R = 256
-        self.Q = long_random_prime(32)
-        self.RM = 1
+        self.M: int = len(pat)
+        self.R: int = 256
+        self.Q: int = long_random_prime(32)
+        self.RM: int = 1
         for _ in range(1, self.M):
             self.RM = (self.R * self.RM) % self.Q
-        self.patHash = self._hash(pat, self.M)  # pattern hash value
+        self.patHash: int = self._hash(pat, self.M)
 
-    def search(self, txt):
+    def search(self, txt: str) -> int:
         """Returns the index of the first occurrrence of the pattern string in
         the text string.
 
         :param txt: the text string
         :return: the index of the first occurrence of the pattern string
-        in the text string; N if no such match
+            in the text string; N if no such match
 
         """
         N = len(txt)
         M = self.M
+        if N < M:
+            return N
         RM = self.RM
         Q = self.Q
         R = self.R
@@ -278,27 +269,24 @@ class RabinKarp:
         if patHash == txtHash:
             return 0
         for i in range(M, N):
-            txtHash = (txtHash + Q - RM * ord(txt[i - M]) % Q) % Q
-            txtHash = (txtHash * R + ord(txt[i])) % Q
+            txtHash = (txtHash + Q - RM * (ord(txt[i - M]) % Q)) % Q
+            txtHash = ((txtHash * R) + ord(txt[i])) % Q
             if patHash == txtHash:
                 if self._check(i - M + 1):
                     return i - M + 1
         return N
 
-    def _check(self, i):
-        # Not needed in the Monte Carlo version
-        # For Las Vegas, check pat with txt[i:i-M+1]
+    def _check(self, i: int) -> bool:
         return True
 
-    def _hash(self, key, M):
-        # Modular hashing using Horner's method
+    def _hash(self, key: str, M: int) -> int:
         h = 0
-        for j in range(0, M):
-            h = self.R * h + ord(key[j]) % self.Q
+        for j in range(0, min(len(key), M)):
+            h = ((self.R * h) + ord(key[j])) % self.Q
         return h
 
 
-def main():
+def main() -> None:
     """Takes a pattern string and an input string as command-line arguments;
     searches for the pattern string in the text string; and prints the first
     occurrence of the pattern string in the text string.
@@ -307,10 +295,12 @@ def main():
     found.
 
     """
+    import sys
+
     pat = sys.argv[1]
     txt = sys.argv[2]
     rk = RabinKarp(pat)
-    print("text:    {}".format(txt))
+    print(f"text:    {txt}")
     offset = rk.search(txt)
     print("pattern:", end=" ")
     for _ in range(0, offset):
@@ -319,6 +309,4 @@ def main():
 
 
 if __name__ == "__main__":
-    import sys
-
     main()

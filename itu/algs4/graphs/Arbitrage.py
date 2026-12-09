@@ -20,18 +20,19 @@ if __name__ == "__main__":
     the complete digraph. The running time is proportional to V3 in the worst case,
     where V is the number of currencies.
 
-    For additional documentation, see Section 4.4 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 4.4 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
 
     """
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     # V currencies
     V = stdio.readInt()
-    name = [None] * V
+    name: list[str | None] = [None] * V
 
     # Create complete network
     graph = EdgeWeightedDigraph(V)
@@ -46,7 +47,9 @@ if __name__ == "__main__":
     spt = BellmanFordSP(graph, 0)
     if spt.has_negative_cycle():
         stake = 1000.0
-        for edge in spt.negative_cycle():
+        cycle = spt.negative_cycle()
+        assert cycle is not None
+        for edge in cycle:
             print("{} {}", stake, name[edge.from_vertex()])
             stake *= math.exp(-edge.weight())
             print("{} {}")

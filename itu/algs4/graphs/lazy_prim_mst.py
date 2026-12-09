@@ -2,8 +2,12 @@
 # see README.md for details
 # This is python3
 
+import sys
+
 from itu.algs4.fundamentals.queue import Queue
 from itu.algs4.fundamentals.uf import UF
+from itu.algs4.graphs.edge import Edge
+from itu.algs4.graphs.edge_weighted_graph import EdgeWeightedGraph
 from itu.algs4.sorting.min_pq import MinPQ
 
 
@@ -26,7 +30,7 @@ class LazyPrimMST:
 
     FLOATING_POINT_EPSILON = 1e-12
 
-    def __init__(self, G):
+    def __init__(self, G: EdgeWeightedGraph) -> None:
         """Compute a minimum spanning tree (or forest) of an edge-weighted
         graph.
 
@@ -34,9 +38,9 @@ class LazyPrimMST:
 
         """
         self._weight = 0.0  # total weight of MST
-        self._mst = Queue()  # edges in the MST
+        self._mst: Queue[Edge] = Queue()  # edges in the MST
         self._marked = [False] * G.V()  # marked[v] = True if v on tree
-        self._pq = MinPQ()  # edges with one endpoint in tree
+        self._pq: MinPQ[Edge] = MinPQ()  # edges with one endpoint in tree
 
         for v in range(G.V()):  # run Prim from all vertices to
             if not self._marked[v]:
@@ -45,7 +49,7 @@ class LazyPrimMST:
         # check optimality conditions
         assert self._check(G)
 
-    def _prim(self, G, s):
+    def _prim(self, G: EdgeWeightedGraph, s: int) -> None:
         # run Prim's algorithm
         self._scan(G, s)
         while not self._pq.is_empty():  # better to stop when mst has V-1 edges
@@ -53,9 +57,7 @@ class LazyPrimMST:
             v = e.either()  # two endpoints
             w = e.other(v)
             assert self._marked[v] or self._marked[w]
-            if (
-                self._marked[v] and self._marked[w]
-            ):  # lazy, both v and w already scanned
+            if self._marked[v] and self._marked[w]:  # lazy, both v and w already scanned
                 continue
             self._mst.enqueue(e)  # add e to MST
             self._weight += e.weight()
@@ -64,7 +66,7 @@ class LazyPrimMST:
             if not self._marked[w]:
                 self._scan(G, w)  # w becomes part of tree
 
-    def _scan(self, G, v):
+    def _scan(self, G: EdgeWeightedGraph, v: int) -> None:
         # add all edges e incident to v onto pq if the other endpoint has not yet been scanned
         assert not self._marked[v]
         self._marked[v] = True
@@ -72,7 +74,7 @@ class LazyPrimMST:
             if not self._marked[e.other(v)]:
                 self._pq.insert(e)
 
-    def edges(self):
+    def edges(self) -> Queue[Edge]:
         """Returns the edges in a minimum spanning tree (or forest).
 
         :returns: the edges in a minimum spanning tree (or forest) as
@@ -81,7 +83,7 @@ class LazyPrimMST:
         """
         return self._mst
 
-    def weight(self):
+    def weight(self) -> float:
         """Returns the sum of the edge weights in a minimum spanning tree (or
         forest).
 
@@ -90,7 +92,7 @@ class LazyPrimMST:
         """
         return self._weight
 
-    def _check(self, G):
+    def _check(self, G: EdgeWeightedGraph) -> bool:
         # check optimality conditions (takes time proportional to E V lg* V)
 
         totalWeight = 0.0  # check weight
@@ -98,9 +100,7 @@ class LazyPrimMST:
             totalWeight += e.weight()
 
         if abs(totalWeight - self.weight()) > LazyPrimMST.FLOATING_POINT_EPSILON:
-            error = "Weight of edges does not equal weight(): {} vs. {}\n".format(
-                totalWeight, self.weight()
-            )
+            error = f"Weight of edges does not equal weight(): {totalWeight} vs. {self.weight()}\n"
             print(error, file=sys.stderr)
             return False
 
@@ -138,7 +138,7 @@ class LazyPrimMST:
                 y = f.other(x)
                 if not uf.connected(x, y):
                     if f.weight() < e.weight():
-                        error = "Edge {} violates cut optimality conditions".format(f)
+                        error = f"Edge {f} violates cut optimality conditions"
                         print(error, file=sys.stderr)
                         return False
         return True

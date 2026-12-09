@@ -3,35 +3,37 @@
 # Python 3
 
 """
- *  Execution:    python transitive_closure.py filename.txt
- *  Dependencies: Digraph DirectedDFS
- *  Data files:   https:#algs4.cs.princeton.edu/42digraph/tinyDG.txt
- *
- *  Compute transitive closure of a digraph and support
- *  reachability queries.
- *
- *  Preprocessing time: O(V(E + V)) time.
- *  Query time: O(1).
- *  Space: O(V^2).
- *
- *  % python transitive_closure.py tinyDG.txt
- *         0  1  2  3  4  5  6  7  8  9 10 11 12
- *  --------------------------------------------
- *    0:   T  T  T  T  T  T
- *    1:      T
- *    2:   T  T  T  T  T  T
- *    3:   T  T  T  T  T  T
- *    4:   T  T  T  T  T  T
- *    5:   T  T  T  T  T  T
- *    6:   T  T  T  T  T  T  T        T  T  T  T
- *    7:   T  T  T  T  T  T  T  T  T  T  T  T  T
- *    8:   T  T  T  T  T  T  T  T  T  T  T  T  T
- *    9:   T  T  T  T  T  T           T  T  T  T
- *   10:   T  T  T  T  T  T           T  T  T  T
- *   11:   T  T  T  T  T  T           T  T  T  T
- *   12:   T  T  T  T  T  T           T  T  T  T
- *
+* Execution:    uv run transitive_closure.py filename.txt
+* Dependencies: Digraph DirectedDFS
+* Data files:   https:#algs4.cs.princeton.edu/42digraph/tinyDG.txt
+
+Compute transitive closure of a digraph and support
+reachability queries.
+
+* Preprocessing time: O(V(E + V)) time.
+* Query time: O(1).
+* Space: O(V^2).
+
+::
+
+    % uv run transitive_closure.py tinyDG.txt
+           0  1  2  3  4  5  6  7  8  9 10 11 12
+    --------------------------------------------
+      0:   T  T  T  T  T  T
+      1:      T
+      2:   T  T  T  T  T  T
+      3:   T  T  T  T  T  T
+      4:   T  T  T  T  T  T
+      5:   T  T  T  T  T  T
+      6:   T  T  T  T  T  T  T        T  T  T  T
+      7:   T  T  T  T  T  T  T  T  T  T  T  T  T
+      8:   T  T  T  T  T  T  T  T  T  T  T  T  T
+      9:   T  T  T  T  T  T           T  T  T  T
+     10:   T  T  T  T  T  T           T  T  T  T
+     11:   T  T  T  T  T  T           T  T  T  T
+     12:   T  T  T  T  T  T           T  T  T  T
 """
+
 import sys
 
 from itu.algs4.errors.errors import IllegalArgumentException
@@ -46,10 +48,8 @@ class TransitiveClosure:
     * @param G the digraph
     """
 
-    def __init__(self, G):
-        self._tc = [None] * G.V()  # tc[v] = reachable from v
-        for v in range(G.V()):
-            self._tc[v] = DirectedDFS(G, v)
+    def __init__(self, G: Digraph) -> None:
+        self._tc = [DirectedDFS(G, v) for v in range(G.V())]  # tc[v] = reachable from v
 
     """
      * Is there a directed path from vertex v to vertex w in the digraph?
@@ -61,21 +61,19 @@ class TransitiveClosure:
      * @throws IllegalArgumentException unless 0 <= w < V
      """
 
-    def reachable(self, v, w):
+    def reachable(self, v: int, w: int) -> bool:
         self._validate_vertex(v)
         self._validate_vertex(w)
         return self._tc[v].is_marked(w)
 
     # throw an IllegalArgumentException unless 0 <= v < V
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         V = len(self._tc)
         if v < 0 or v >= V:
-            raise IllegalArgumentException(
-                "vertex {} is not between 0 and {}".format(v, V - 1)
-            )
+            raise IllegalArgumentException(f"vertex {v} is not between 0 and {V - 1}")
 
 
-def main(args):
+def main(args: list[str]) -> None:
     stream = InStream(args[0])
     G = Digraph.from_stream(stream)
 
@@ -84,13 +82,13 @@ def main(args):
     # print header
     print("     ", end="")
     for v in range(G.V()):
-        print("{x:3d}".format(x=v), end="")
+        print(f"{v:3d}", end="")
     print()
     print("--------------------------------------------")
 
     # print transitive closure
     for v in range(G.V()):
-        print("{x:3d}: ".format(x=v), end="")
+        print(f"{v:3d}: ", end="")
         for w in range(G.V()):
             if tc.reachable(v, w):
                 print("  T", end="")

@@ -2,8 +2,11 @@
 # see README.md for details
 # This is python3
 
+from __future__ import annotations
+
 from itu.algs4.fundamentals.bag import Bag
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.stdlib.instream import InStream
 
 
 class Graph:
@@ -26,7 +29,7 @@ class Graph:
 
     """
 
-    def __init__(self, V):
+    def __init__(self, V: int) -> None:
         """Initializes an empty graph with V vertices and 0 edges. param V the
         number of vertices.
 
@@ -38,13 +41,13 @@ class Graph:
             raise ValueError("Number of vertices must be nonnegative")
         self._V = V  # number of vertices
         self._E = 0  # number of edges
-        self._adj = []  # adjacency lists
+        self._adj: list[Bag[int]] = []  # adjacency lists
 
         for _ in range(V):
             self._adj.append(Bag())  # Initialize all lists to empty bags.
 
     @staticmethod
-    def from_stream(stream):
+    def from_stream(stream: InStream) -> Graph:
         """Initializes a graph from the specified input stream. The format is
         the number of vertices V, followed by the number of edges E, followed
         by E pairs of vertices, with each entry separated by whitespace.
@@ -73,7 +76,7 @@ class Graph:
         return g
 
     @staticmethod
-    def from_graph(G):
+    def from_graph(G: Graph) -> Graph:
         """Initializes a new graph that is a deep copy of G.
 
         :param G: the graph to copy
@@ -84,13 +87,14 @@ class Graph:
         g._E = G.E()
         for v in range(G.V()):
             # reverse so that adjacency list is in same order as original
-            reverse = Stack()
+            reverse: Stack[int] = Stack()
             for w in G._adj[v]:
                 reverse.push(w)
             for w in reverse:
                 g._adj[v].add(w)
+        return g
 
-    def V(self):
+    def V(self) -> int:
         """Returns the number of vertices in this graph.
 
         :returns: the number of vertices in this graph.
@@ -98,7 +102,7 @@ class Graph:
         """
         return self._V
 
-    def E(self):
+    def E(self) -> int:
         """Returns the number of edges in this graph.
 
         :returns: the number of edges in this graph.
@@ -106,12 +110,12 @@ class Graph:
         """
         return self._E
 
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         # throw a ValueError unless 0 <= v < V
         if v < 0 or v >= self._V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, self._V))
+            raise ValueError(f"vertex {v} is not between 0 and {self._V}")
 
-    def add_edge(self, v, w):
+    def add_edge(self, v: int, w: int) -> None:
         """Adds the undirected edge v-w to this graph.
 
         :param v: one vertex in the edge
@@ -123,7 +127,7 @@ class Graph:
         self._adj[w].add(v)  # add v to w's list
         self._E += 1
 
-    def adj(self, v):
+    def adj(self, v: int) -> Bag[int]:
         """Returns the vertices adjacent to vertex v.
 
         :param v: the vertex
@@ -134,7 +138,7 @@ class Graph:
         self._validateVertex(v)
         return self._adj[v]
 
-    def degree(self, v):
+    def degree(self, v: int) -> int:
         """Returns the degree of vertex v.
 
         :param v: the vertex
@@ -145,18 +149,18 @@ class Graph:
         self._validateVertex(v)
         return self._adj[v].size()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         """Returns a string representation of this graph.
 
         :returns: the number of vertices V, followed by the number of edges E,
                     followed by the V adjacency lists
 
         """
-        s = ["{} vertices, {} edges\n".format(self._V, self._E)]
+        s = [f"{self._V} vertices, {self._E} edges\n"]
         for v in range(self._V):
-            s.append("%d : " % (v))
+            s.append(f"{v} : ")
             for w in self._adj[v]:
-                s.append("%d " % (w))
+                s.append(f"{w} ")
             s.append("\n")
 
         return "".join(s)

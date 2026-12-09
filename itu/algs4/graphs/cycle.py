@@ -3,6 +3,7 @@
 # This is python3
 
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.graphs.graph import Graph
 
 
 class Cycle:
@@ -18,25 +19,25 @@ class Cycle:
 
     """
 
-    def __init__(self, G):
+    def __init__(self, G: Graph) -> None:
         """Determines whether the undirected graph G has a cycle and, if so,
         finds such a cycle.
 
         :param G: the undirected graph
 
         """
+        self._marked = [False] * G.V()
+        self._edgeTo = [0] * G.V()
+        self._cycle: Stack[int] | None = None
         if self._has_self_loop(G):
             return
         if self._has_parallel_edges(G):
             return
-        self._marked = [False] * G.V()
-        self._edgeTo = [0] * G.V()
-        self._cycle = None
         for v in range(G.V()):
             if not self._marked[v]:
                 self._dfs(G, -1, v)
 
-    def _has_self_loop(self, G):
+    def _has_self_loop(self, G: Graph) -> bool:
         # does this graph have a self loop?
         # side effect: initialize cycle to be self loop
         for v in range(G.V()):
@@ -48,7 +49,7 @@ class Cycle:
                     return True
         return False
 
-    def _has_parallel_edges(self, G):
+    def _has_parallel_edges(self, G: Graph) -> bool:
         # does this graph have two parallel edges?
         # side effect: initialize cycle to be two parallel edges
         self._marked = [False] * G.V()
@@ -67,7 +68,7 @@ class Cycle:
                 self._marked[w] = False
         return False
 
-    def has_cycle(self):
+    def has_cycle(self) -> bool:
         """Returns true if the graph G has a cycle.
 
         :returns: true if the graph has a cycle false otherwise
@@ -75,7 +76,7 @@ class Cycle:
         """
         return self._cycle is not None
 
-    def cycle(self):
+    def cycle(self) -> Stack[int] | None:
         """Returns a cycle in the graph G.
 
         :returns: a cycle if the graph G has a cycle,
@@ -84,7 +85,7 @@ class Cycle:
         """
         return self._cycle
 
-    def _dfs(self, G, u, v):
+    def _dfs(self, G: Graph, u: int, v: int) -> None:
         self._marked[v] = True
         for w in G.adj(v):
             # short circuit if cycle already found
@@ -114,8 +115,10 @@ if __name__ == "__main__":
     G = Graph.from_stream(In)
     finder = Cycle(G)
     if finder.has_cycle():
-        for v in finder.cycle():
-            stdio.writef("%i ", v)
+        cyc = finder.cycle()
+        if cyc is not None:
+            for v in cyc:
+                stdio.writef("%i ", v)
         stdio.writeln()
     else:
         stdio.writeln("Graph is acyclic")

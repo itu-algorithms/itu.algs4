@@ -8,7 +8,9 @@ problem in edge-weighted digraphs where the edge weights are nonnegative."""
 
 import sys
 
+from itu.algs4.fundamentals.stack import Stack
 from itu.algs4.graphs.dijkstra_sp import DijkstraSP
+from itu.algs4.graphs.directed_edge import DirectedEdge
 from itu.algs4.graphs.edge_weighted_digraph import EdgeWeightedDigraph
 from itu.algs4.stdlib import instream
 
@@ -26,25 +28,25 @@ class DijkstraAllPairsSP:
 
     """
 
-    def __init__(self, edge_weighted_digraph):
+    def __init__(self, edge_weighted_digraph: EdgeWeightedDigraph) -> None:
         """Computes a shortest paths tree from each vertex to to every other
         vertex in the edge-weighted digraph G.
 
         :param edge_weighted_digraph: the edge-weighted digraph
 
         """
-        self._all = []
+        self._all: list[DijkstraSP] = []
         for v in range(edge_weighted_digraph.V()):
             self._all.append(DijkstraSP(edge_weighted_digraph, v))
 
-    def path(self, source, target):
+    def path(self, source: int, target: int) -> Stack[DirectedEdge] | None:
         """Returns a shortest path from source vertex to the target vertex.
 
         :param source: the source vertex
         :param target: the destination vertex
 
-        :returns: a shortest path from the source vertex to the target vertex as an iterable of edges,
-                  and None if no such path
+        :returns: a shortest path from the source vertex to the target vertex
+                  as an iterable of edges, and None if no such path
 
         """
         self._validateVertex(source)
@@ -52,7 +54,7 @@ class DijkstraAllPairsSP:
 
         return self._all[source].path_to(target)
 
-    def has_path(self, source, target):
+    def has_path(self, source: int, target: int) -> bool:
         """Is there a path from the source vertex to the target vertex?
 
         :param source: the source vertex
@@ -63,7 +65,7 @@ class DijkstraAllPairsSP:
         """
         return self.dist(source, target) < float("inf")
 
-    def dist(self, source, target):
+    def dist(self, source: int, target: int) -> float:
         """Returns the length of a shortest path from the source vertex to the
         target vertex.
 
@@ -80,10 +82,10 @@ class DijkstraAllPairsSP:
         return self._all[source].dist_to(target)
 
     # throw a ValueError unless 0 <= v < V
-    def _validateVertex(self, v):
+    def _validateVertex(self, v: int) -> None:
         V = len(self._all)
         if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}".format(v, (V - 1)))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":

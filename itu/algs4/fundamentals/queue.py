@@ -1,4 +1,7 @@
-from typing import Generic, Iterator, Optional, TypeVar
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Generic, TypeVar
 
 from ..errors.errors import NoSuchElementException
 
@@ -11,7 +14,7 @@ T = TypeVar("T")
 
 
 class Node(Generic[T]):
-    def __init__(self, item: T, next: Optional["Node[T]"]) -> None:
+    def __init__(self, item: T, next: Node[T] | None) -> None:
         """Initializes a new node.
 
         :param item: the item to be stored in the node
@@ -19,7 +22,7 @@ class Node(Generic[T]):
 
         """
         self.item: T = item
-        self.next: Optional[Node[T]] = next
+        self.next: Node[T] | None = next
 
 
 class Queue(Generic[T]):
@@ -37,8 +40,8 @@ class Queue(Generic[T]):
 
     def __init__(self) -> None:
         """Initializes an empty queue."""
-        self._first: Optional[Node[T]] = None
-        self._last: Optional[Node[T]] = None
+        self._first: Node[T] | None = None
+        self._last: Node[T] | None = None
         self._n: int = 0
 
     def enqueue(self, item: T) -> None:
@@ -47,7 +50,7 @@ class Queue(Generic[T]):
         :param item: the item to add
 
         """
-        old_last: Optional[Node[T]] = self._last
+        old_last: Node[T] | None = self._last
         self._last = Node(item, None)
         if self.is_empty():
             self._first = self._last
@@ -121,5 +124,5 @@ class Queue(Generic[T]):
         """
         s = []
         for item in self:
-            s.append("{} ".format(item))
+            s.append(f"{item} ")
         return "".join(s)

@@ -3,6 +3,7 @@
 # This is python3
 import struct
 import sys
+from typing import TextIO
 
 """
 Binary output. This class provides methods for converting
@@ -20,7 +21,7 @@ otherwise unexpected behavior will result.
 
 
 class BinaryOut:
-    def __init__(self, os=sys.stdout):
+    def __init__(self, os: TextIO = sys.stdout) -> None:
         """Initializes a binary output stream from a specified output stream.
         Defaults to stdin.
 
@@ -31,7 +32,7 @@ class BinaryOut:
         self.buffer = 0  # 8-bit buffer of bits to write out
         self.n = 0  # number of bits used in buffer
 
-    def _writeBit(self, x):
+    def _writeBit(self, x: bool) -> None:
         self.buffer <<= 1
         if x:
             self.buffer |= 1
@@ -39,7 +40,7 @@ class BinaryOut:
         if self.n == 8:
             self._clearBuffer()
 
-    def _writeByte(self, x):
+    def _writeByte(self, x: int) -> None:
         assert x >= 0 and x < 256
         # optimized if byte-alligned
         if self.n == 0:
@@ -50,7 +51,7 @@ class BinaryOut:
             bit = ((x >> (8 - i - 1)) & 1) == 1
             self._writeBit(bit)
 
-    def _clearBuffer(self):
+    def _clearBuffer(self) -> None:
         if self.n == 0:
             return
         if self.n > 0:
@@ -59,37 +60,37 @@ class BinaryOut:
         self.n = 0
         self.buffer = 0
 
-    def flush(self):
+    def flush(self) -> None:
         self._clearBuffer()
         self.out.flush()
 
-    def close(self):
+    def close(self) -> None:
         self.flush()
         self.out.close()
 
-    def write_bool(self, x):
+    def write_bool(self, x: bool) -> None:
         self._writeBit(x)
 
-    def write_byte(self, x):
+    def write_byte(self, x: int) -> None:
         self._writeByte(x & 0xFF)
 
-    def write_int(self, x):
-        self._writeByte(((x >> 24) & 0xFF))
-        self._writeByte(((x >> 16) & 0xFF))
-        self._writeByte(((x >> 8) & 0xFF))
-        self._writeByte(((x >> 0) & 0xFF))
+    def write_int(self, x: int) -> None:
+        self._writeByte((x >> 24) & 0xFF)
+        self._writeByte((x >> 16) & 0xFF)
+        self._writeByte((x >> 8) & 0xFF)
+        self._writeByte((x >> 0) & 0xFF)
 
-    def write_char(self, x):
+    def write_char(self, x: str) -> None:
         if ord(x) < 0 or ord(x) >= 256:
-            raise ValueError("Illegal 8-bit char = {}".format(x))
+            raise ValueError(f"Illegal 8-bit char = {x}")
         self._writeByte(ord(x))
 
-    def write_string(self, s):
+    def write_string(self, s: str) -> None:
         for i in s:
-            self.write_char(s[i])
+            self.write_char(i)
 
 
-def main():
+def main() -> None:
     out = BinaryOut()
     for i in sys.argv[1]:
         out.write_char(i)

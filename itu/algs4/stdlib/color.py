@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """color.py.
 
@@ -14,34 +15,34 @@ class Color:
 
     # -------------------------------------------------------------------
 
-    def __init__(self, r=0, g=0, b=0):
+    def __init__(self, r: int = 0, g: int = 0, b: int = 0) -> None:
         """Construct self such that it has the given red (r), green (g), and
         blue (b) components."""
-        self._r = r  # Red component
-        self._g = g  # Green component
-        self._b = b  # Blue component
+        self._r: int = r
+        self._g: int = g
+        self._b: int = b
 
     # -------------------------------------------------------------------
 
-    def getRed(self):
+    def getRed(self) -> int:
         """Return the red component of self."""
         return self._r
 
     # -------------------------------------------------------------------
 
-    def getGreen(self):
+    def getGreen(self) -> int:
         """Return the green component of self."""
         return self._g
 
     # -------------------------------------------------------------------
 
-    def getBlue(self):
+    def getBlue(self) -> int:
         """Return the blue component of self."""
         return self._b
 
     # -------------------------------------------------------------------
 
-    def __str__(self):
+    def __str__(self) -> str:
         """Return the string equivalent of self, that is, a string of the form
         '(r, g, b)'."""
         # return '#%02x%02x%02x' % (self._r, self._g, self._b)
@@ -86,11 +87,11 @@ BOOK_RED = Color(150, 35, 31)
 # -----------------------------------------------------------------------
 
 
-def _main():
+def _main() -> None:
     """For testing:"""
     from itu.algs4.stdlib import stdio
 
-    c1 = Color(128, 128, 128)
+    c1: Color = Color(128, 128, 128)
     stdio.writeln(c1)
     stdio.writeln(c1.getRed())
     stdio.writeln(c1.getGreen())

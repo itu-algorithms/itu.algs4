@@ -30,18 +30,19 @@ class DirectedCycle:
 
     See Topological to compute a topological order if the digraph is acyclic.
 
-    For additional documentation, see Section 4.2 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 4.2 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
 
     """
 
-    def __init__(self, digraph):
+    def __init__(self, digraph: Digraph) -> None:
         """Determines whether the digraph has a directed cycle and, if so,
         finds such a cycle.
 
         :digraph: the digraph
 
         """
-        self._cycle = None
+        self._cycle: Stack[int] | None = None
         self._on_stack = [False] * digraph.V()
         self._edge_to = [0] * digraph.V()
         self._marked = [False] * digraph.V()
@@ -50,7 +51,7 @@ class DirectedCycle:
                 self._dfs(digraph, v)
 
     # check that algorithm computes either the topological order or finds a directed cycle
-    def _dfs(self, digraph, v):
+    def _dfs(self, digraph: Digraph, v: int) -> None:
         self._on_stack[v] = True
         self._marked[v] = True
         for w in digraph.adj(v):
@@ -73,7 +74,7 @@ class DirectedCycle:
 
         self._on_stack[v] = False
 
-    def has_cycle(self):
+    def has_cycle(self) -> bool:
         """Does the digraph have a directed cycle?
 
         :returns: true if there is a cycle, false otherwise
@@ -81,11 +82,12 @@ class DirectedCycle:
         """
         return self._cycle is not None
 
-    def cycle(self):
+    def cycle(self) -> Stack[int] | None:
         """Returns a directed cycle if the digraph has a directed cycle, and
         null otherwise.
 
-        :returns: a directed cycle (as an iterable) if the digraph has a directed cycle, and null otherwise
+        :returns: a directed cycle (as an iterable) if the digraph has a directed cycle,
+            and null otherwise
 
         """
         return self._cycle

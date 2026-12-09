@@ -14,7 +14,7 @@ is the alphabet size.
 
 
 class KMP:
-    def __init__(self, pat):
+    def __init__(self, pat: str) -> None:
         """Preprocesses the pattern string.
 
         :param pat: the pattern string
@@ -33,13 +33,13 @@ class KMP:
             self.dfa[ord(pat[j])][j] = j + 1  # Set match case
             X = self.dfa[ord(pat[j])][X]  # Update restart state
 
-    def search(self, txt):
+    def search(self, txt: str) -> int:
         """Returns the index of the first occurrrence of the pattern string in the
         text string.
 
         :param txt: the text string
         :return: the index of the first occurrence of the pattern string
-        in the text string; N if no such match
+            in the text string; N if no such match
 
         """
         N = len(txt)
@@ -55,7 +55,7 @@ class KMP:
             return N
 
 
-def main():
+def main() -> None:
     """Takes a pattern string and an input string as command-line arguments;
     searches for the pattern string in the text string; and prints the first
     occurrence of the pattern string in the text string.
@@ -67,7 +67,7 @@ def main():
     pat = sys.argv[1]
     txt = sys.argv[2]
     kmp = KMP(pat)
-    print("text:    {}".format(txt))
+    print(f"text:    {txt}")
     offset = kmp.search(txt)
     print("pattern: ", end="")
     for _ in range(0, offset):

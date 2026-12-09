@@ -4,7 +4,8 @@
 
 #     See ResizingArrayBag for a version that uses a resizing array.
 
-from typing import Generic, Iterator, Optional, TypeVar
+from collections.abc import Iterator
+from typing import Generic, TypeVar
 
 T = TypeVar("T")
 S = TypeVar("S")
@@ -25,13 +26,13 @@ class Bag(Generic[T]):
 
     class Node(Generic[S]):
         # helper linked list class
-        def __init__(self):
-            self.next: Optional[Bag.Node[T]] = None
-            self.item: Optional[S] = None
+        def __init__(self) -> None:
+            self.next: Bag.Node[S] | None = None
+            self.item: S | None = None
 
     def __init__(self) -> None:
         """Initializes an empty bag."""
-        self._first: Optional[Bag.Node[T]] = None  # beginning of bag
+        self._first: Bag.Node[T] | None = None  # beginning of bag
         self._n = 0  # number of elements in bag
 
     def is_empty(self) -> bool:
@@ -82,7 +83,7 @@ class Bag(Generic[T]):
     def __repr__(self) -> str:
         out = "{"
         for elem in self:
-            out += "{}, ".format(elem)
+            out += f"{elem}, "
         return out + "}"
 
 
@@ -95,7 +96,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     bag: Bag[str] = Bag()

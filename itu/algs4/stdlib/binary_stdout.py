@@ -26,13 +26,13 @@ class BinaryStdOut:
     is_init = False
 
     @staticmethod
-    def _initialize():
+    def _initialize() -> None:
         BinaryStdOut.buffer_ = 0  # 8-bit buffer of bits to write out
         BinaryStdOut.n = 0  # number of bits used in buffer
         BinaryStdOut.is_init = True
 
     @staticmethod
-    def _write_bit(x):
+    def _write_bit(x: bool) -> None:
         if not BinaryStdOut.is_init:
             BinaryStdOut._initialize()
         BinaryStdOut.buffer_ <<= 1
@@ -43,7 +43,7 @@ class BinaryStdOut:
             BinaryStdOut._clear_buffer()
 
     @staticmethod
-    def _write_byte(x):
+    def _write_byte(x: int) -> None:
         if not BinaryStdOut.is_init:
             BinaryStdOut._initialize()
         assert x >= 0 and x < 256
@@ -57,7 +57,7 @@ class BinaryStdOut:
             BinaryStdOut._write_bit(bit)
 
     @staticmethod
-    def _clear_buffer():
+    def _clear_buffer() -> None:
         if not BinaryStdOut.is_init:
             BinaryStdOut._initialize()
         if BinaryStdOut.n == 0:
@@ -69,61 +69,63 @@ class BinaryStdOut:
         BinaryStdOut.buffer_ = 0
 
     @staticmethod
-    def flush():
+    def flush() -> None:
         BinaryStdOut._clear_buffer()
         BinaryStdOut.out.flush()
 
     @staticmethod
-    def close():
+    def close() -> None:
         BinaryStdOut.flush()
         BinaryStdOut.out.close()
         BinaryStdOut.is_init = False
 
     @staticmethod
-    def write_bool(x):
+    def write_bool(x: bool) -> None:
         BinaryStdOut._write_bit(x)
 
     @staticmethod
-    def write_byte(x):
+    def write_byte(x: int) -> None:
         BinaryStdOut._write_byte(x & 0xFF)
 
     @staticmethod
-    def write_int(x, r=32):
+    def write_int(x: int, r: int = 32) -> None:
         if r == 32:
-            BinaryStdOut._write_byte(((x >> 24) & 0xFF))
-            BinaryStdOut._write_byte(((x >> 16) & 0xFF))
-            BinaryStdOut._write_byte(((x >> 8) & 0xFF))
-            BinaryStdOut._write_byte(((x >> 0) & 0xFF))
+            BinaryStdOut._write_byte((x >> 24) & 0xFF)
+            BinaryStdOut._write_byte((x >> 16) & 0xFF)
+            BinaryStdOut._write_byte((x >> 8) & 0xFF)
+            BinaryStdOut._write_byte((x >> 0) & 0xFF)
             return
         if r < 1 or r > 16:
-            raise ValueError("Illegal value for r = {}".format(r))
+            raise ValueError(f"Illegal value for r = {r}")
         if x < 0 or x >= (1 << r):
-            raise ValueError("Illegal {}-bit char = {}".format(r, x))
+            raise ValueError(f"Illegal {r}-bit char = {x}")
         for i in range(0, r):
             bit = ((x >> (r - i - 1)) & 1) == 1
             BinaryStdOut._write_bit(bit)
 
     @staticmethod
-    def write_char(x, r=8):
+    def write_char(x: str, r: int = 8) -> None:
         if r == 8:
             if ord(x) < 0 or ord(x) >= 256:
-                raise ValueError("Illegal 8-bit char = {}".format(x))
+                raise ValueError(f"Illegal 8-bit char = {x}")
             BinaryStdOut._write_byte(ord(x))
             return
         if r < 1 or r > 16:
-            raise ValueError("Illegal value for r = {}".format(r))
-        if ord(x) >= (1 << r):
-            raise ValueError("Illegal {}-bit char = {}".format(r, x))
+            raise ValueError(f"Illegal value for r = {r}")
+        c = ord(x)
+        if c >= (1 << r):
+            raise ValueError(f"Illegal {r}-bit char = {x}")
         for i in range(0, r):
-            bit = ((x >> (r - i - 1)) & 1) == 1
+            bit = ((c >> (r - i - 1)) & 1) == 1
             BinaryStdOut._write_bit(bit)
 
-    def write_string(s, r=8):
+    @staticmethod
+    def write_string(s: str, r: int = 8) -> None:
         for i in s:
             BinaryStdOut.write_char(i, r)
 
 
-def main():
+def main() -> None:
     for i in sys.argv[1]:
         BinaryStdOut.write_char(i)
     BinaryStdOut.close()

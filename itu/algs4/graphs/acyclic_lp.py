@@ -5,6 +5,7 @@
 import sys
 
 from itu.algs4.fundamentals.stack import Stack
+from itu.algs4.graphs.directed_edge import DirectedEdge
 from itu.algs4.graphs.edge_weighted_digraph import EdgeWeightedDigraph
 from itu.algs4.graphs.topological import Topological
 from itu.algs4.stdlib import instream
@@ -28,11 +29,12 @@ class AcyclicLp:
     Each call to distTo(int) and hasPathTo(int) takes constant time; each call to pathTo(int)
     takes time proportional to the number of edges in the shortest path returned.
 
-    For additional documentation, see Section 4.4 of Algorithms, 4th Edition by Robert Sedgewick and Kevin Wayne.
+    For additional documentation, see Section 4.4 of Algorithms, 4th Edition
+    by Robert Sedgewick and Kevin Wayne.
 
     """
 
-    def __init__(self, edge_weighted_digraph, s):
+    def __init__(self, edge_weighted_digraph: EdgeWeightedDigraph, s: int) -> None:
         """Computes a longest paths tree from s to every other vertex in the
         directed acyclic graph G.
 
@@ -42,7 +44,7 @@ class AcyclicLp:
         """
         graph = edge_weighted_digraph
         self._dist_to = [float("-inf")] * graph.V()
-        self._edge_to = [None] * graph.V()
+        self._edge_to: list[DirectedEdge | None] = [None] * graph.V()
 
         self._validate_vertex(s)
 
@@ -54,11 +56,13 @@ class AcyclicLp:
             print(graph)
             raise ValueError("Digraph is not acyclic.")
 
-        for v in topological.order():
-            for edge in graph.adj(v):
-                self._relax(edge)
+        order = topological.order()
+        if order is not None:
+            for v in order:
+                for edge in graph.adj(v):
+                    self._relax(edge)
 
-    def dist_to(self, v):
+    def dist_to(self, v: int) -> float:
         """Returns the length of a longest path from the source vertex s to
         vertex v.
 
@@ -71,21 +75,22 @@ class AcyclicLp:
         self._validate_vertex(v)
         return self._dist_to[v]
 
-    def has_path_to(self, v):
+    def has_path_to(self, v: int) -> bool:
         """Is there a path from the source vertex s to vertex v?"""
         return self.dist_to(v) > float("-inf")
 
-    def path_to(self, v):
+    def path_to(self, v: int) -> Stack[DirectedEdge] | None:
         """Returns a longest path from the source vertex s to vertex v.
 
         :param: the destination vertex
-        :returns: a longest path from the source vertex s to vertex v as an iterable of edges, and None if no such path
+        :returns: a longest path from the source vertex s to vertex v as an iterable of edges,
+            and None if no such path
 
         """
         self._validate_vertex(v)
         if not self.has_path_to(v):
             return None
-        path = Stack()
+        path: Stack[DirectedEdge] = Stack()
         edge = self._edge_to[v]
         while edge is not None:
             path.push(edge)
@@ -93,17 +98,17 @@ class AcyclicLp:
         return path
 
     # relax edge e, but update if you find a *longer* path
-    def _relax(self, edge):
+    def _relax(self, edge: DirectedEdge) -> None:
         v, w = edge.from_vertex(), edge.to_vertex()
         if self._dist_to[w] < self._dist_to[v] + edge.weight():
             self._dist_to[w] = self._dist_to[v] + edge.weight()
             self._edge_to[w] = edge
 
     # throw an IllegalArgumentException unless 0 <= v < V
-    def _validate_vertex(self, v):
+    def _validate_vertex(self, v: int) -> None:
         V = len(self._dist_to)
         if not (0 <= v < V):
-            raise ValueError("vertex {} is not between 0 and {}".format(v, V - 1))
+            raise ValueError(f"vertex {v} is not between 0 and {V - 1}")
 
 
 if __name__ == "__main__":
@@ -115,4 +120,5 @@ if __name__ == "__main__":
 
     # print longest paths to all other vertices
     for i in range(d.V()):
-        print("{} to {}".format(i, a.path_to(i)))
+        path = a.path_to(i)
+        print(f"{i} to {path}")

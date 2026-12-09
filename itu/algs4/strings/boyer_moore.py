@@ -13,7 +13,7 @@ class BoyerMoore:
 
     """
 
-    def __init__(self, pat):
+    def __init__(self, pat: str) -> None:
         """Preprocesses the pattern string.
 
         :param pat: the pattern string
@@ -26,13 +26,13 @@ class BoyerMoore:
         for j in range(0, M):
             self.right[ord(pat[j])] = j
 
-    def search(self, txt):
+    def search(self, txt: str) -> int:
         """Returns the index of the first occurrrence of the pattern string in
         the text string.
 
         :param txt: the text string
         :return: the index of the first occurrence of the pattern string
-        in the text string; N if no such match
+            in the text string; N if no such match
 
         """
         N = len(txt)
@@ -54,7 +54,7 @@ class BoyerMoore:
         return N
 
 
-def main():
+def main() -> None:
     """Takes a pattern string and an input string as command-line arguments;
     searches for the pattern string in the text string; and prints the first
     occurrence of the pattern string in the text string.
@@ -66,7 +66,7 @@ def main():
     pat = sys.argv[1]
     txt = sys.argv[2]
     bm = BoyerMoore(pat)
-    print("text:    {}".format(txt))
+    print(f"text:    {txt}")
     offset = bm.search(txt)
     print("pattern:", end=" ")
     for _ in range(0, offset):

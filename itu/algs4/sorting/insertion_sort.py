@@ -11,13 +11,17 @@ inversions. So, for example, it sorts a partially-sorted array in linear
 time. The sorting algorithm is stable and uses O(1) extra memory.
 
 """
+
 import sys
-from typing import List, TypeVar
+from typing import TypeVar
 
-T = TypeVar("T")
+from itu.algs4._types import Comparable
+
+T = TypeVar("T", bound=Comparable)
+U = TypeVar("U")
 
 
-def sort(a: List[T]):
+def sort(a: list[T]) -> None:
     """Rearranges the array in ascending order, using the natural order.
 
     :param a: the array to be sorted.
@@ -33,24 +37,24 @@ def sort(a: List[T]):
             _exch(a, j, j - 1)
 
 
-def _less(v: T, w: T):
+def _less(v: T, w: T) -> bool:
     return v < w
 
 
-def _exch(a: List[T], i: int, j: int):
+def _exch(a: list[T], i: int, j: int) -> None:
     t = a[i]
     a[i] = a[j]
     a[j] = t
 
 
-def _show(a: List[T]):
+def _show(a: list[U]) -> None:
     # Prints the array on a single line
     for item in a:
         print(item, end=" ")
     print()
 
 
-def is_sorted(a: List[T]):
+def is_sorted(a: list[T]) -> bool:
     """Returns true if a is sorted.
 
     :param a: the array to be checked.
@@ -63,10 +67,10 @@ def is_sorted(a: List[T]):
     return True
 
 
-def main():
+def main() -> None:
     """Reads in a sequence of strings from standard input; Shellsorts them; and
     prints them to standard output in ascending order."""
-    a = sys.argv[1:]
+    a: list[str] = sys.argv[1:]
     sort(a)
     assert is_sorted(a)
     _show(a)

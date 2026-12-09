@@ -2,11 +2,15 @@
 # See README.md for details
 # This is python3
 import sys
+from typing import Generic, TypeVar
 
 from itu.algs4.searching.sequential_search_st import SequentialSearchST
 
+K = TypeVar("K")
+V = TypeVar("V")
 
-class SeparateChainingHashST:
+
+class SeparateChainingHashST(Generic[K, V]):
     """The SeparateChainingHashST class represents a symbol table of dynamic key-
     value pairs. It supports the usual put, get, contains, delete, size, and is-
     empty methods. It also provides a keys method for iterating over all of the
@@ -25,16 +29,16 @@ class SeparateChainingHashST:
 
     """
 
-    def __init__(self, M=997):
-        self.M = M  # Hash table size
-        self.N = 0  # Number of pairs
-        self.st = [SequentialSearchST() for i in range(0, M)]  # Array of ST objects
+    def __init__(self, M: int = 997) -> None:
+        self.M: int = M
+        self.N: int = 0
+        self.st: list[SequentialSearchST[K, V]] = [SequentialSearchST() for _ in range(0, M)]
 
-    def _hash(self, key):
+    def _hash(self, key: K) -> int:
         # Hash value between 0 and M-1
         return (hash(key) & 0x7FFFFFFF) % self.M
 
-    def get(self, key):
+    def get(self, key: K) -> V | None:
         """Returns the value associated with the specified key.
 
         :param key: the key
@@ -48,7 +52,7 @@ class SeparateChainingHashST:
         i = self._hash(key)
         return self.st[i].get(key)
 
-    def put(self, key, value):
+    def put(self, key: K, value: V | None) -> None:
         """Inserts the specified key-value paur into the symbol table, overwriting
         the old value with the new value if the symbol table already contains the
         specified key. Deletes the specified key (and its associated value) from this
@@ -70,7 +74,7 @@ class SeparateChainingHashST:
         self.st[i].put(key, value)
         self.st[self._hash(key)].put(key, value)
 
-    def size(self):
+    def size(self) -> int:
         """Returns the number of key-value pairs in this symbol table.
 
         :returns: the number of key-value pairs in this symbol table.
@@ -78,7 +82,7 @@ class SeparateChainingHashST:
         """
         return self.N
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """Returns true if the symbol table is empty.
 
         :returns: True if this symbol table is empty;
@@ -87,7 +91,7 @@ class SeparateChainingHashST:
         """
         return self.N == 0
 
-    def contains(self, key):
+    def contains(self, key: K) -> bool:
         """Returns true if this symbol table contains the specified key.
 
         :param key: the key
@@ -100,7 +104,7 @@ class SeparateChainingHashST:
             raise ValueError("argument to contains() is None")
         return self.get(key) is not None
 
-    def delete(self, key):
+    def delete(self, key: K) -> None:
         """Removes the specified key and its associated value from this symbol table
         (if the key is in this symbol table).
 
@@ -115,7 +119,7 @@ class SeparateChainingHashST:
             self.N -= 1
         self.st[i].delete(key)
 
-    def keys(self):
+    def keys(self) -> list[K]:
         """
         Returns the keys in the symbol table as an iterable
         :returns: A list containing all keys
@@ -126,19 +130,19 @@ class SeparateChainingHashST:
                 keys.append(key)
         return keys
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self.size()
 
 
-def main():
+def main() -> None:
     """Unit tests the SeparateChainingHashST data type."""
-    st = SeparateChainingHashST()
+    st: SeparateChainingHashST[str, int] = SeparateChainingHashST()
     i = 0
     for key in sys.argv[1:]:
         st.put(key, i)
         i += 1
     for key in st.keys():
-        print("{} {}".format(key, st.get(key)))
+        print(f"{key} {st.get(key)}")
 
 
 if __name__ == "__main__":

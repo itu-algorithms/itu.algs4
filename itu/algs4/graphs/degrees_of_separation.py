@@ -22,12 +22,12 @@ class DegreesOfSeparation:
 
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """this class shouldn't be instantiated."""
         pass
 
     @staticmethod
-    def main(args):
+    def main(args: list[str]) -> None:
         """Reads in a social network from a file, and then repeatedly reads in
         individuals from standard input and prints out their degrees of
         separation. Takes three command-line arguments: the name of a file, a
@@ -45,19 +45,24 @@ class DegreesOfSeparation:
         sg = SymbolGraph(filename, delimiter)
         G = sg.graph()
         if not sg.contains(source):
-            stdio.writeln("{} not in database".format(source))
+            stdio.writeln(f"{source} not in database")
             return
 
         s = sg.index_of(source)
+        if s is None:
+            stdio.writeln(f"{source} not in database")
+            return
         bfs = BreadthFirstPaths(G, s)
 
         while not stdio.isEmpty():
             sink = stdio.readLine()
             if sg.contains(sink):
                 t = sg.index_of(sink)
-                if bfs.has_path_to(t):
-                    for v in bfs.path_to(t):
-                        stdio.writef("\t%s\n", sg.name_of(v))
+                if t is not None and bfs.has_path_to(t):
+                    path = bfs.path_to(t)
+                    if path is not None:
+                        for v in path:
+                            stdio.writef("\t%s\n", sg.name_of(v))
                 else:
                     stdio.writeln("\tNot connected")
             else:

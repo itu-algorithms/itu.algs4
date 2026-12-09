@@ -9,9 +9,9 @@ from itu.algs4.fundamentals.stack import Stack
 from itu.algs4.stdlib import stdio
 
 
-def evaluate():
-    ops = Stack()
-    vals = Stack()
+def evaluate() -> None:
+    ops: Stack[str] = Stack()
+    vals: Stack[float] = Stack()
 
     while not stdio.isEmpty():
         # Read token, push if operator
@@ -52,7 +52,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         try:
             sys.stdin = open(sys.argv[1])
-        except IOError:
+        except OSError:
             print("File not found, using standard input instead")
 
     evaluate()

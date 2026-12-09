@@ -35,11 +35,13 @@ class EdgeWeightedDirectedCycle:
 
     """
 
-    def __init__(self, G):
+    def __init__(self, G: EdgeWeightedDigraph) -> None:
         self._marked = [False] * G.V()  # marked[v] = has vertex v been marked?
-        self._edgeTo = [None] * G.V()  # edgeTo[v] = previous DirectedEdge on path to v
+        self._edgeTo: list[DirectedEdge | None] = [
+            None
+        ] * G.V()  # edgeTo[v] = previous DirectedEdge on path to v
         self._onStack = [False] * G.V()  # onStack[v] = is vertex on the stack?
-        self._cycle = None  # directed cycle (or None if no such cycle)
+        self._cycle: Stack[DirectedEdge] | None = None  # directed cycle (or None if no such cycle)
 
         for v in range(G.V()):
             if not self._marked[v]:
@@ -49,7 +51,7 @@ class EdgeWeightedDirectedCycle:
         assert self._check()
 
     # check that algorithm computes either the topological order or finds a directed cycle
-    def _dfs(self, G, v):
+    def _dfs(self, G: EdgeWeightedDigraph, v: int) -> None:
         self._onStack[v] = True
         self._marked[v] = True
         for e in G.adj(v):
@@ -66,11 +68,14 @@ class EdgeWeightedDirectedCycle:
 
             # trace back directed cycle
             elif self._onStack[w]:
-                self._cycle = Stack()
+                self._cycle = Stack[DirectedEdge]()
                 f = e
                 while f.from_vertex() != w:
                     self._cycle.push(f)
-                    f = self._edgeTo[f.from_vertex()]
+                    next_e = self._edgeTo[f.from_vertex()]
+                    if next_e is None:
+                        break
+                    f = next_e
 
                 self._cycle.push(f)
                 return
@@ -79,41 +84,44 @@ class EdgeWeightedDirectedCycle:
     # Does the edge-weighted digraph have a directed cycle?
     # @return True if the edge-weighted digraph has a directed cycle,
     # False otherwise
-    def has_cycle(self):
+    def has_cycle(self) -> bool:
         return self._cycle is not None
 
     # Returns a directed cycle if the edge-weighted digraph has a directed cycle,
     # and None otherwise.
     # @return a directed cycle (as an iterable) if the edge-weighted digraph
     #    has a directed cycle, and None otherwise
-    def cycle(self):
+    def cycle(self) -> Stack[DirectedEdge] | None:
         return self._cycle
 
     # certify that digraph is either acyclic or has a directed cycle
-    def _check(self):
+    def _check(self) -> bool:
 
         # edge-weighted digraph is cyclic
         if self.has_cycle():
             # verify cycle
-            first = None
-            last = None
-            for e in self.cycle():
-                if first is None:
-                    first = e
-                if last is not None:
-                    if last.to_vertex() != e.from_vertex():
-                        print("cycle edges {} and {} not incident".format(last, e))
-                        return False
-                last = e
+            first: DirectedEdge | None = None
+            last: DirectedEdge | None = None
+            cycle = self.cycle()
+            if cycle is not None:
+                for e in cycle:
+                    if first is None:
+                        first = e
+                    if last is not None:
+                        if last.to_vertex() != e.from_vertex():
+                            print(f"cycle edges {last} and {e} not incident")
+                            return False
+                    last = e
 
-            if last.to_vertex() != first.from_vertex():
-                print("cycle edges {} and {} not incident".format(last, first))
-                return False
+                if last is not None and first is not None:
+                    if last.to_vertex() != first.from_vertex():
+                        print(f"cycle edges {last} and {first} not incident")
+                        return False
 
         return True
 
 
-def main(args):
+def main(args: list[str]) -> None:
     from itu.algs4.stdlib import stdrandom as stdrandom
 
     # create random DAG with V vertices and E edges; then add F random edges
@@ -145,8 +153,10 @@ def main(args):
     finder = EdgeWeightedDirectedCycle(G)
     if finder.has_cycle():
         print("Cycle: ")
-        for e in finder.cycle():
-            print("{}  ".format(e), end="")
+        cycle = finder.cycle()
+        if cycle is not None:
+            for e in cycle:
+                print(f"{e}  ", end="")
         print()
     # or give topologial sort
     else:

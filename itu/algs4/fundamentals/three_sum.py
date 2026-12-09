@@ -1,6 +1,6 @@
 class ThreeSum:
     @staticmethod
-    def count(a):
+    def count(a: list[int]) -> int:
         # Count triples that sum to 0
         n = len(a)
         count = 0
