@@ -171,7 +171,7 @@ FILE
 
 ## License
 
-This project is licensed under the GPLv3 License - see the [LICENSE](LICENSE) file for details
+This project is licensed under the GNU General Public License, version 3 or later. See the [LICENSE](LICENSE) file for details.
 
 ## Links to other projects
 
