@@ -1,3 +1,0 @@
-pygame
-typing_extensions
-color

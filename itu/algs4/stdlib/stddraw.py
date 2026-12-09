@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """stddraw.py.
 
@@ -12,35 +13,60 @@ Color objects defined in the color module.
 import os
 import sys
 import time
+from collections.abc import Sequence
+from typing import Any
 
-import pygame
-import pygame.font
-import pygame.gfxdraw
+try:
+    import pygame
+    import pygame.font
+    import pygame.gfxdraw
+except ModuleNotFoundError as exc:
+    if exc.name == "pygame":
+        exc.add_note('Install the visual extra with uv add "itu.algs4[visual]".')
+    raise
 
 from itu.algs4.stdlib.color import (
-    BLACK,
-    BLUE,
-    CYAN,
-    DARK_BLUE,
-    DARK_GREEN,
-    DARK_RED,
-    GREEN,
-    MAGENTA,
-    ORANGE,
-    PINK,
-    RED,
-    WHITE,
-    YELLOW,
+    BLACK as BLACK,
 )
-
-if sys.hexversion < 0x03000000:
-    import tkFileDialog
-    import Tkinter
-    import tkMessageBox
-else:
-    import tkinter as Tkinter
-    from tkinter import filedialog as tkFileDialog
-    from tkinter import messagebox as tkMessageBox
+from itu.algs4.stdlib.color import (
+    BLUE as BLUE,
+)
+from itu.algs4.stdlib.color import (
+    CYAN as CYAN,
+)
+from itu.algs4.stdlib.color import (
+    DARK_BLUE as DARK_BLUE,
+)
+from itu.algs4.stdlib.color import (
+    DARK_GREEN as DARK_GREEN,
+)
+from itu.algs4.stdlib.color import (
+    DARK_RED as DARK_RED,
+)
+from itu.algs4.stdlib.color import (
+    GREEN as GREEN,
+)
+from itu.algs4.stdlib.color import (
+    MAGENTA as MAGENTA,
+)
+from itu.algs4.stdlib.color import (
+    ORANGE as ORANGE,
+)
+from itu.algs4.stdlib.color import (
+    PINK as PINK,
+)
+from itu.algs4.stdlib.color import (
+    RED as RED,
+)
+from itu.algs4.stdlib.color import (
+    WHITE as WHITE,
+)
+from itu.algs4.stdlib.color import (
+    YELLOW as YELLOW,
+)
+from itu.algs4.stdlib.color import (
+    Color,
+)
 
 # -----------------------------------------------------------------------
 
@@ -64,10 +90,10 @@ _DEFAULT_PEN_COLOR = BLACK
 _DEFAULT_FONT_FAMILY = "Helvetica"
 _DEFAULT_FONT_SIZE = 12
 
-_xmin = None
-_ymin = None
-_xmax = None
-_ymax = None
+_xmin: float | None = None
+_ymin: float | None = None
+_xmax: float | None = None
+_ymax: float | None = None
 
 _fontFamily = _DEFAULT_FONT_FAMILY
 _fontSize = _DEFAULT_FONT_SIZE
@@ -76,13 +102,13 @@ _canvasWidth = float(_DEFAULT_CANVAS_SIZE)
 _canvasHeight = float(_DEFAULT_CANVAS_SIZE)
 _penRadius = None
 _penColor = _DEFAULT_PEN_COLOR
-_keysTyped = []
+_keysTyped: list[str] = []
 
 # Has the window been created?
 _windowCreated = False
 
-_surface = None
-_background = None
+_surface: Any = None
+_background: Any = None
 
 # -----------------------------------------------------------------------
 # Begin added by Alan J. Broder
@@ -103,7 +129,7 @@ _mousePos = None
 # -----------------------------------------------------------------------
 
 
-def _pygameColor(c):
+def _pygameColor(c: Color) -> pygame.Color:
     """Convert c, an object of type color.Color, to an equivalent object of
     type pygame.Color.
 
@@ -121,19 +147,23 @@ def _pygameColor(c):
 # Private functions to scale and factor X and Y values.
 
 
-def _scaleX(x):
+def _scaleX(x: float) -> float:
+    assert _xmin is not None and _xmax is not None
     return _canvasWidth * (x - _xmin) / (_xmax - _xmin)
 
 
-def _scaleY(y):
+def _scaleY(y: float) -> float:
+    assert _ymin is not None and _ymax is not None
     return _canvasHeight * (_ymax - y) / (_ymax - _ymin)
 
 
-def _factorX(w):
+def _factorX(w: float) -> float:
+    assert _xmin is not None and _xmax is not None
     return w * _canvasWidth / abs(_xmax - _xmin)
 
 
-def _factorY(h):
+def _factorY(h: float) -> float:
+    assert _ymin is not None and _ymax is not None
     return h * _canvasHeight / abs(_ymax - _ymin)
 
 
@@ -142,11 +172,13 @@ def _factorY(h):
 # -----------------------------------------------------------------------
 
 
-def _userX(x):
+def _userX(x: float) -> float:
+    assert _xmin is not None and _xmax is not None
     return _xmin + x * (_xmax - _xmin) / _canvasWidth
 
 
-def _userY(y):
+def _userY(y: float) -> float:
+    assert _ymin is not None and _ymax is not None
     return _ymax - y * (_ymax - _ymin) / _canvasHeight
 
 
@@ -157,7 +189,7 @@ def _userY(y):
 # -----------------------------------------------------------------------
 
 
-def setCanvasSize(w=_DEFAULT_CANVAS_SIZE, h=_DEFAULT_CANVAS_SIZE):
+def setCanvasSize(w: int = _DEFAULT_CANVAS_SIZE, h: int = _DEFAULT_CANVAS_SIZE) -> None:
     """Set the size of the canvas to w pixels wide and h pixels high.
 
     Calling this function is optional. If you call it, you must do so
@@ -185,7 +217,7 @@ def setCanvasSize(w=_DEFAULT_CANVAS_SIZE, h=_DEFAULT_CANVAS_SIZE):
     _windowCreated = True
 
 
-def setXscale(min=_DEFAULT_XMIN, max=_DEFAULT_XMAX):
+def setXscale(min: float = _DEFAULT_XMIN, max: float = _DEFAULT_XMAX) -> None:
     """Set the x-scale of the canvas such that the minimum x value is min and
     the maximum x value is max."""
     global _xmin
@@ -199,7 +231,7 @@ def setXscale(min=_DEFAULT_XMIN, max=_DEFAULT_XMAX):
     _xmax = max + _BORDER * size
 
 
-def setYscale(min=_DEFAULT_YMIN, max=_DEFAULT_YMAX):
+def setYscale(min: float = _DEFAULT_YMIN, max: float = _DEFAULT_YMAX) -> None:
     """Set the y-scale of the canvas such that the minimum y value is min and
     the maximum y value is max."""
     global _ymin
@@ -213,7 +245,7 @@ def setYscale(min=_DEFAULT_YMIN, max=_DEFAULT_YMAX):
     _ymax = max + _BORDER * size
 
 
-def setPenRadius(r=_DEFAULT_PEN_RADIUS):
+def setPenRadius(r: float = _DEFAULT_PEN_RADIUS) -> None:
     """Set the pen radius to r, thus affecting the subsequent drawing of points
     and lines.
 
@@ -228,7 +260,7 @@ def setPenRadius(r=_DEFAULT_PEN_RADIUS):
     _penRadius = r * float(_DEFAULT_CANVAS_SIZE)
 
 
-def setPenColor(c=_DEFAULT_PEN_COLOR):
+def setPenColor(c: Color = _DEFAULT_PEN_COLOR) -> None:
     """Set the pen color to c, where c is an object of class color.Color.
 
     c defaults to stddraw.BLACK.
@@ -238,13 +270,13 @@ def setPenColor(c=_DEFAULT_PEN_COLOR):
     _penColor = c
 
 
-def setFontFamily(f=_DEFAULT_FONT_FAMILY):
+def setFontFamily(f: str = _DEFAULT_FONT_FAMILY) -> None:
     """Set the font family to f (e.g. 'Helvetica' or 'Courier')."""
     global _fontFamily
     _fontFamily = f
 
 
-def setFontSize(s=_DEFAULT_FONT_SIZE):
+def setFontSize(s: int = _DEFAULT_FONT_SIZE) -> None:
     """Set the font size to s (e.g. 12 or 16)."""
     global _fontSize
     _fontSize = s
@@ -253,7 +285,7 @@ def setFontSize(s=_DEFAULT_FONT_SIZE):
 # -----------------------------------------------------------------------
 
 
-def _makeSureWindowCreated():
+def _makeSureWindowCreated() -> None:
     global _windowCreated
     if not _windowCreated:
         setCanvasSize()
@@ -265,22 +297,21 @@ def _makeSureWindowCreated():
 # Functions to draw shapes, text, and images on the background canvas.
 
 
-def _pixel(x, y):
+def _pixel(x: float, y: float) -> None:
     """Draw on the background canvas a pixel at (x, y)."""
     _makeSureWindowCreated()
     xs = _scaleX(x)
     xy = _scaleY(y)
-    pygame.gfxdraw.pixel(
-        _surface, int(round(xs)), int(round(xy)), _pygameColor(_penColor)
-    )
+    pygame.gfxdraw.pixel(_surface, round(xs), round(xy), _pygameColor(_penColor))
 
 
-def point(x, y):
+def point(x: float, y: float) -> None:
     """Draw on the background canvas a point at (x, y)."""
     _makeSureWindowCreated()
     x = float(x)
     y = float(y)
     # If the radius is too small, then simply draw a pixel.
+    assert _penRadius is not None
     if _penRadius <= 1.0:
         _pixel(x, y)
     else:
@@ -289,14 +320,12 @@ def point(x, y):
         pygame.draw.ellipse(
             _surface,
             _pygameColor(_penColor),
-            pygame.Rect(
-                xs - _penRadius, ys - _penRadius, _penRadius * 2.0, _penRadius * 2.0
-            ),
+            pygame.Rect(xs - _penRadius, ys - _penRadius, _penRadius * 2.0, _penRadius * 2.0),
             0,
         )
 
 
-def _thickLine(x0, y0, x1, y1, r):
+def _thickLine(x0: float, y0: float, x1: float, y1: float, r: float) -> None:
     """Draw on the background canvas a line from (x0, y0) to (x1, y1).
 
     Draw the line with a pen whose radius is r.
@@ -315,7 +344,7 @@ def _thickLine(x0, y0, x1, y1, r):
     _thickLine(xMid, yMid, x1, y1, r)
 
 
-def line(x0, y0, x1, y1):
+def line(x0: float, y0: float, x1: float, y1: float) -> None:
     """Draw on the background canvas a line from (x0, y0) to (x1, y1)."""
 
     THICK_LINE_CUTOFF = 3  # pixels
@@ -327,6 +356,7 @@ def line(x0, y0, x1, y1):
     x1 = float(x1)
     y1 = float(y1)
 
+    assert _penRadius is not None
     lineWidth = _penRadius * 2.0
     if lineWidth == 0.0:
         lineWidth = 1.0
@@ -340,13 +370,13 @@ def line(x0, y0, x1, y1):
             _pygameColor(_penColor),
             (x0s, y0s),
             (x1s, y1s),
-            int(round(lineWidth)),
+            round(lineWidth),
         )
     else:
         _thickLine(x0, y0, x1, y1, _penRadius / _DEFAULT_CANVAS_SIZE)
 
 
-def circle(x, y, r):
+def circle(x: float, y: float, r: float) -> None:
     """Draw on the background canvas a circle of radius r centered on (x,
     y)."""
     _makeSureWindowCreated()
@@ -361,15 +391,16 @@ def circle(x, y, r):
     else:
         xs = _scaleX(x)
         ys = _scaleY(y)
+        assert _penRadius is not None
         pygame.draw.ellipse(
             _surface,
             _pygameColor(_penColor),
             pygame.Rect(xs - ws / 2.0, ys - hs / 2.0, ws, hs),
-            int(round(_penRadius)),
+            round(_penRadius),
         )
 
 
-def filledCircle(x, y, r):
+def filledCircle(x: float, y: float, r: float) -> None:
     """Draw on the background canvas a filled circle of radius r centered on
     (x, y)."""
     _makeSureWindowCreated()
@@ -392,7 +423,7 @@ def filledCircle(x, y, r):
         )
 
 
-def rectangle(x, y, w, h):
+def rectangle(x: float, y: float, w: float, h: float) -> None:
     """Draw on the background canvas a rectangle of width w and height h whose
     lower left point is (x, y)."""
     _makeSureWindowCreated()
@@ -408,15 +439,16 @@ def rectangle(x, y, w, h):
     else:
         xs = _scaleX(x)
         ys = _scaleY(y)
+        assert _penRadius is not None
         pygame.draw.rect(
             _surface,
             _pygameColor(_penColor),
             pygame.Rect(xs, ys - hs, ws, hs),
-            int(round(_penRadius)),
+            round(_penRadius),
         )
 
 
-def filledRectangle(x, y, w, h):
+def filledRectangle(x: float, y: float, w: float, h: float) -> None:
     """Draw on the background canvas a filled rectangle of width w and height h
     whose lower left point is (x, y)."""
     _makeSureWindowCreated()
@@ -432,26 +464,24 @@ def filledRectangle(x, y, w, h):
     else:
         xs = _scaleX(x)
         ys = _scaleY(y)
-        pygame.draw.rect(
-            _surface, _pygameColor(_penColor), pygame.Rect(xs, ys - hs, ws, hs), 0
-        )
+        pygame.draw.rect(_surface, _pygameColor(_penColor), pygame.Rect(xs, ys - hs, ws, hs), 0)
 
 
-def square(x, y, r):
+def square(x: float, y: float, r: float) -> None:
     """Draw on the background canvas a square whose sides are of length 2r,
     centered on (x, y)."""
     _makeSureWindowCreated()
     rectangle(x - r, y - r, 2.0 * r, 2.0 * r)
 
 
-def filledSquare(x, y, r):
+def filledSquare(x: float, y: float, r: float) -> None:
     """Draw on the background canvas a filled square whose sides are of length
     2r, centered on (x, y)."""
     _makeSureWindowCreated()
     filledRectangle(x - r, y - r, 2.0 * r, 2.0 * r)
 
 
-def polygon(x, y):
+def polygon(x: Sequence[float], y: Sequence[float]) -> None:
     """Draw on the background canvas a polygon with coordinates (x[i],
     y[i])."""
     _makeSureWindowCreated()
@@ -466,12 +496,11 @@ def polygon(x, y):
     for i in range(len(x)):
         points.append((xScaled[i], yScaled[i]))
     points.append((xScaled[0], yScaled[0]))
-    pygame.draw.polygon(
-        _surface, _pygameColor(_penColor), points, int(round(_penRadius))
-    )
+    assert _penRadius is not None
+    pygame.draw.polygon(_surface, _pygameColor(_penColor), points, round(_penRadius))
 
 
-def filledPolygon(x, y):
+def filledPolygon(x: Sequence[float], y: Sequence[float]) -> None:
     """Draw on the background canvas a filled polygon with coordinates (x[i],
     y[i])."""
     _makeSureWindowCreated()
@@ -489,7 +518,7 @@ def filledPolygon(x, y):
     pygame.draw.polygon(_surface, _pygameColor(_penColor), points, 0)
 
 
-def text(x, y, s):
+def text(x: float, y: float, s: str) -> None:
     """Draw string s on the background canvas centered at (x, y)."""
     _makeSureWindowCreated()
     x = float(x)
@@ -497,12 +526,12 @@ def text(x, y, s):
     xs = _scaleX(x)
     ys = _scaleY(y)
     font = pygame.font.SysFont(_fontFamily, _fontSize)
-    text = font.render(s, 1, _pygameColor(_penColor))
+    text = font.render(s, True, _pygameColor(_penColor))
     textpos = text.get_rect(center=(xs, ys))
     _surface.blit(text, textpos)
 
 
-def picture(pic, x=None, y=None):
+def picture(pic: Any, x: float | None = None, y: float | None = None) -> None:
     """Draw pic on the background canvas centered at (x, y).
 
     pic is an object of class picture.Picture. x and y default to the
@@ -512,8 +541,10 @@ def picture(pic, x=None, y=None):
     _makeSureWindowCreated()
     # By default, draw pic at the middle of the surface.
     if x is None:
+        assert _xmax is not None and _xmin is not None
         x = (_xmax + _xmin) / 2.0
     if y is None:
+        assert _ymax is not None and _ymin is not None
         y = (_ymax + _ymin) / 2.0
     x = float(x)
     y = float(y)
@@ -525,7 +556,7 @@ def picture(pic, x=None, y=None):
     _surface.blit(picSurface, [xs - ws / 2.0, ys - hs / 2.0, ws, hs])
 
 
-def clear(c=WHITE):
+def clear(c: Color = WHITE) -> None:
     """Clear the background canvas to color c, where c is an object of class
     color.Color.
 
@@ -536,19 +567,9 @@ def clear(c=WHITE):
     _surface.fill(_pygameColor(c))
 
 
-def save(f):
+def save(f: str) -> None:
     """Save the window canvas to file f."""
     _makeSureWindowCreated()
-
-    # if sys.hexversion >= 0x03000000:
-    #    # Hack because Pygame without full image support
-    #    # can handle only .bmp files.
-    #    bmpFileName = f + '.bmp'
-    #    pygame.image.save(_surface, bmpFileName)
-    #    os.system('convert ' + bmpFileName + ' ' + f)
-    #    os.system('rm ' + bmpFileName)
-    # else:
-    #    pygame.image.save(_surface, f)
 
     pygame.image.save(_surface, f)
 
@@ -556,14 +577,14 @@ def save(f):
 # -----------------------------------------------------------------------
 
 
-def _show():
+def _show() -> None:
     """Copy the background canvas to the window canvas."""
     _background.blit(_surface, (0, 0))
     pygame.display.flip()
     _checkForEvents()
 
 
-def _showAndWaitForever():
+def _showAndWaitForever() -> None:
     """Copy the background canvas to the window canvas.
 
     Then wait forever, that is, until the user closes the stddraw
@@ -578,7 +599,7 @@ def _showAndWaitForever():
         _checkForEvents()
 
 
-def show(msec=float("inf")):
+def show(msec: float = float("inf")) -> None:
     """Copy the background canvas to the window canvas, and then wait for msec
     milliseconds.
 
@@ -609,7 +630,7 @@ def show(msec=float("inf")):
 # -----------------------------------------------------------------------
 
 
-def _saveToFile():
+def _saveToFile() -> None:
     """Display a dialog box that asks the user for a file name.
 
     Save the drawing to the specified file.  Display a confirmation
@@ -629,10 +650,7 @@ def _saveToFile():
         [sys.executable, stddrawPath, "getFileName"], stdout=subprocess.PIPE
     )
     so, _ = childProcess.communicate()
-    fileName = so.strip()
-
-    if sys.hexversion >= 0x03000000:
-        fileName = fileName.decode("utf-8")
+    fileName = so.decode("utf-8").strip()
 
     if fileName == "":
         return
@@ -650,16 +668,14 @@ def _saveToFile():
 
     try:
         save(fileName)
-        childProcess = subprocess.Popen(
-            [sys.executable, stddrawPath, "confirmFileSave"]
-        )
-    except (pygame.error) as e:
+        childProcess = subprocess.Popen([sys.executable, stddrawPath, "confirmFileSave"])
+    except pygame.error as e:
         childProcess = subprocess.Popen(
             [sys.executable, stddrawPath, "reportFileSaveError", str(e)]
         )
 
 
-def _checkForEvents():
+def _checkForEvents() -> None:
     """Check if any new event has occured (such as a key typed or button
     pressed).
 
@@ -683,7 +699,7 @@ def _checkForEvents():
         if event.type == pygame.QUIT:
             sys.exit()
         elif event.type == pygame.KEYDOWN:
-            _keysTyped = [event.unicode] + _keysTyped
+            _keysTyped = [event.unicode, *_keysTyped]
         elif (event.type == pygame.MOUSEBUTTONUP) and (event.button == 3):
             _saveToFile()
 
@@ -705,7 +721,7 @@ def _checkForEvents():
 # Functions for retrieving keys
 
 
-def hasNextKeyTyped():
+def hasNextKeyTyped() -> bool:
     """Return True if the queue of keys the user typed is not empty.
 
     Otherwise return False.
@@ -714,7 +730,7 @@ def hasNextKeyTyped():
     return _keysTyped != []
 
 
-def nextKeyTyped():
+def nextKeyTyped() -> str:
     """Remove the first key from the queue of keys that the the user typed, and
     return that key."""
     return _keysTyped.pop()
@@ -727,7 +743,7 @@ def nextKeyTyped():
 # Functions for dealing with mouse clicks
 
 
-def mousePressed():
+def mousePressed() -> bool:
     """Return True if the mouse has been left-clicked since the last time
     mousePressed was called, and False otherwise."""
     global _mousePressed
@@ -737,7 +753,7 @@ def mousePressed():
     return False
 
 
-def mouseX():
+def mouseX() -> float:
     """Return the x coordinate in user space of the location at which the mouse
     was most recently left-clicked.
 
@@ -750,7 +766,7 @@ def mouseX():
     raise Exception("Can't determine mouse position if a click hasn't happened")
 
 
-def mouseY():
+def mouseY() -> float:
     """Return the y coordinate in user space of the location at which the mouse
     was most recently left-clicked.
 
@@ -781,42 +797,49 @@ pygame.font.init()
 # Functions for displaying Tkinter dialog boxes in child processes.
 
 
-def _getFileName():
+def _getFileName() -> None:
     """Display a dialog box that asks the user for a file name."""
-    root = Tkinter.Tk()
+    from tkinter import Tk, filedialog
+
+    root = Tk()
     root.withdraw()
-    reply = tkFileDialog.asksaveasfilename(initialdir=".")
-    sys.stdout.write(reply)
+    reply = filedialog.asksaveasfilename(initialdir=".")
+    if isinstance(reply, str):
+        sys.stdout.write(reply)
     sys.stdout.flush()
     sys.exit()
 
 
-def _confirmFileSave():
+def _confirmFileSave() -> None:
     """Display a dialog box that confirms a file save operation."""
-    root = Tkinter.Tk()
+    from tkinter import Tk, messagebox
+
+    root = Tk()
     root.withdraw()
-    tkMessageBox.showinfo(
+    messagebox.showinfo(
         title="File Save Confirmation", message="The drawing was saved to the file."
     )
     sys.exit()
 
 
-def _reportFileSaveError(msg):
+def _reportFileSaveError(msg: str) -> None:
     """Display a dialog box that reports a msg.
 
     msg is a string which describes an error in a file save operation.
 
     """
-    root = Tkinter.Tk()
+    from tkinter import Tk, messagebox
+
+    root = Tk()
     root.withdraw()
-    tkMessageBox.showerror(title="File Save Error", message=msg)
+    messagebox.showerror(title="File Save Error", message=msg)
     sys.exit()
 
 
 # -----------------------------------------------------------------------
 
 
-def _regressionTest():
+def _regressionTest() -> None:
     """Perform regression testing."""
 
     clear()
@@ -928,14 +951,11 @@ def _regressionTest():
             stdio.write(nextKeyTyped())
         show(0.0)
 
-    # Never get here.
-    show()
-
 
 # -----------------------------------------------------------------------
 
 
-def _main():
+def _main() -> None:
     """Dispatch to a function that does regression testing, or to a dialog-box-
     handling function."""
     import sys

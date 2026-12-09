@@ -1,59 +1,50 @@
 # Development
 
-## Testing
+## Setup
 
-Before you can run tests, you should clone the repository, and install the
-package in "editable" mode, including its development dependencies:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run these commands from the repository root. uv reads the interpreter pin from `.python-version` and installs the package and development tools from `uv.lock`.
+
 ```bash
-pip install --upgrade -e '.[dev]'
+uv sync --locked
+uv run python --version
 ```
-Run all tests as follows:
+
+## Tests
+
 ```bash
-pytest
+uv run python -m unittest discover -s tests
+uv run python -m unittest discover -s tests -p test_stack.py
 ```
-To additionally display code coverage statistics, use this:
+
+The first command runs the full suite. The second runs the stack tests.
+
+## Linting, formatting, and types
+
 ```bash
-pytest --cov
-```
-To run individual tests, you can also do this:
-```
-python3 -m unittest tests/test_bst.py
-pytest tests/test_stack.py
+uv run ruff check .
+uv run ruff format .
+uv check
 ```
 
-## Linter   
+Use `uv run ruff format --check .` to check formatting without applying changes.
 
-Run `flake8` to lint all code. Run `black .` to automatically fix some linting error.
-Moreover, run
-```
-isort -y
-```
-to sort import statements.
-We enforce linting on [examples/](examples), [tests/](tests), and [itu/](itu).
-
-## Types
-
-Weak type checking is currently enforced only on [examples/](examples) and [tests/](tests). To run the type checker, try:
-```
-mypy
-```
-Ideally, we want every module to strictly type check. For example, the binary search trees strictly type check:
-```
-mypy --strict itu/algs4/searching/bst.py itu/algs4/searching/red_black_bst.py itu/algs4/fundamentals/queue.py
-```
-
+Run `uv check --locked --isolated --all-extras` to check the multimedia modules against pygame-ce in a separate environment. The default development environment uses `uv check` on PyPy. The mypy dependency is available on CPython, which its current release requires to run.
 
 ## Examples
 
 Client code should be migrated to [examples/](examples).
 
-## Uploading to PyPi
+## Building the documentation
 
-Create package and upload it:
 ```bash
-python3 setup.py sdist bdist_wheel
-python3 -m twine upload dist/*
+uv run --locked --no-dev --group docs sphinx-build -b html docs docs/_build/html
 ```
+
+Open `docs/_build/html/index.html` to read the generated documentation.
+
+## Publishing to PyPI
+
+The release workflow runs `uv build` and `uv publish` when a tag matching `v*` is pushed. To build the source distribution and wheel locally, run `uv build`. The artifacts are written to `dist/`.
 
 ## Useful Resources
 
@@ -61,22 +52,24 @@ python3 -m twine upload dist/*
 - a python version of a similar book https://introcs.cs.princeton.edu/python/home/
 - all java code -- good list, includes what needs to be done https://algs4.cs.princeton.edu/code/ https://github.com/kevin-wayne/algs4
 
-## Coding style 
+## Coding style
 
 https://www.python.org/dev/peps/pep-0008/#prescriptive-naming-conventions
 
 - we have subdirectories for the code, one for each chapter
 
 - if java relies on having different implementations depending on the type:
-Use somehting like
+  Use somehting like
+
 ```
 class DirectedDFS:
 	def __init__(self, G, *s):
 ```
+
 like in `graphs/directed_dfs.py`
 
 Otherwise we use static factory methods where the name indicates the expected type.
-If appropriate we use `isinstance()` and its variants, for example to distinguish undirected and directed graphs. 
+If appropriate we use `isinstance()` and its variants, for example to distinguish undirected and directed graphs.
 
 - things like 'node' are inside classes, no leading underscore
 
@@ -86,20 +79,20 @@ If appropriate we use `isinstance()` and its variants, for example to distinguis
 
 - java main becomes `__main__` stuff; follow what is there; adjust the initial comment
 
-- don't replicate imports unless 
+- don't replicate imports unless
 
 - lower case letter with underscore
   - like in the book
-  - private variables become _variable_name
+  - private variables become \_variable_name
 
 - if java has `toString()`, then we have `__repr__()`
 
-- keep the comments from the java code 
+- keep the comments from the java code
 
 - if in doubt, we go with the book, not the code on the book web site (keep it simple)
 
 - docstring without formatting
 
 ## ideas
-- should we include generators (additionally to iterators) everywhere?
 
+- should we include generators (additionally to iterators) everywhere?

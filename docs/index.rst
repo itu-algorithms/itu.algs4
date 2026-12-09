@@ -10,12 +10,7 @@ Welcome to itu.algs4's documentation!
    :maxdepth: 2
    :caption: Contents:
 
-   source/itu.algs4.fundamentals.rst
-   source/itu.algs4.graphs.rst
-   source/itu.algs4.searching.rst
-   source/itu.algs4.sorting.rst
-   source/itu.algs4.stdlib.rst
-   source/itu.algs4.strings.rst
+   source/itu.algs4
 
 
 

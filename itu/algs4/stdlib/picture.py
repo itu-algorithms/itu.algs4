@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """picture.py.
 
@@ -8,7 +9,14 @@ The picture module defines the Picture class.
 
 # -----------------------------------------------------------------------
 
-import pygame
+from typing import overload
+
+try:
+    import pygame
+except ModuleNotFoundError as exc:
+    if exc.name == "pygame":
+        exc.add_note('Install the visual extra with uv add "itu.algs4[visual]".')
+    raise
 
 from itu.algs4.stdlib import color as color
 
@@ -29,7 +37,16 @@ class Picture:
 
     """
 
-    def __init__(self, arg1=None, arg2=None):
+    @overload
+    def __init__(self) -> None: ...
+
+    @overload
+    def __init__(self, arg1: str) -> None: ...
+
+    @overload
+    def __init__(self, arg1: int, arg2: int) -> None: ...
+
+    def __init__(self, arg1: str | int | None = None, arg2: int | None = None) -> None:
         """If both arg1 and arg2 are None, then construct self such that it is
         all black with _DEFAULT_WIDTH and height _DEFAULT_HEIGHT.
 
@@ -44,13 +61,12 @@ class Picture:
             maxH = _DEFAULT_HEIGHT
             self._surface = pygame.Surface((maxW, maxH))
             self._surface.fill((0, 0, 0))
-        elif (arg1 is not None) and (arg2 is None):
-            fileName = arg1
+        elif isinstance(arg1, str) and (arg2 is None):
             try:
-                self._surface = pygame.image.load(fileName)
-            except pygame.error:
-                raise IOError()
-        elif (arg1 is not None) and (arg2 is not None):
+                self._surface = pygame.image.load(arg1)
+            except pygame.error as e:
+                raise OSError() from e
+        elif isinstance(arg1, int) and isinstance(arg2, int):
             maxW = arg1
             maxH = arg2
             self._surface = pygame.Surface((maxW, maxH))
@@ -60,62 +76,38 @@ class Picture:
 
     # -------------------------------------------------------------------
 
-    # def load(self, f):
-    #    """
-    #    Change self by reading from the file whose name is f. The
-    #    dimensions of the read image override the dimensions specified
-    #    in the constructor.
-    #    """
-    # if sys.hexversion >= 0x03000000:
-    #    # Hack because Pygame without full image support
-    #    # can handle only .bmp files.
-    #    bmpFileName = f + '.bmp'
-    #    os.system('convert ' + f + ' ' + bmpFileName)
-    #    self._surface = pygame.image.load(bmpFileName)
-    #    os.system('rm ' + bmpFileName)
-    # else:
-    #    self._surface = pygame.image.load(f)
-
-    #    self._surface = pygame.image.load(f)
-
     # -------------------------------------------------------------------
 
-    def save(self, f):
+    def save(self, f: str) -> None:
         """Save self to the file whose name is f."""
-        # if sys.hexversion >= 0x03000000:
-        #    # Hack because Pygame without full image support
-        #    # can handle only .bmp files.
-        #    bmpFileName = f + '.bmp'
-        #    pygame.image.save(self._surface, bmpFileName)
-        #    os.system('convert ' + bmpFileName + ' ' + f)
-        #    os.system('rm ' + bmpFileName)
-        # else:
-        #    pygame.image.save(self._surface, f)
-
         pygame.image.save(self._surface, f)
 
     # -------------------------------------------------------------------
 
-    def width(self):
+    def width(self) -> int:
         """Return the width of self."""
-        return self._surface.get_width()
+        result = self._surface.get_width()
+        assert isinstance(result, int)
+        return result
 
     # -------------------------------------------------------------------
 
-    def height(self):
+    def height(self) -> int:
         """Return the height of self."""
-        return self._surface.get_height()
+        result = self._surface.get_height()
+        assert isinstance(result, int)
+        return result
 
     # -------------------------------------------------------------------
 
-    def get(self, x, y):
+    def get(self, x: int, y: int) -> color.Color:
         """Return the color of self at location (x, y)."""
         pygameColor = self._surface.get_at((x, y))
         return color.Color(pygameColor.r, pygameColor.g, pygameColor.b)
 
     # -------------------------------------------------------------------
 
-    def set(self, x, y, c):
+    def set(self, x: int, y: int, c: color.Color) -> None:
         """Set the color of self at location (x, y) to c."""
         pygameColor = pygame.Color(c.getRed(), c.getGreen(), c.getBlue(), 0)
         self._surface.set_at((x, y), pygameColor)

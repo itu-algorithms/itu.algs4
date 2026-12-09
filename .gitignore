@@ -4,5 +4,9 @@ algs4-data/
 .mypy_cache
 .pytest_cache
 .ruff_cache
+.npm-packages
 itu.algs4.egg-info
 __pycache__
+.coverage
+/DOC/
+/docs/_build/

@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "itu.algs4"
+version = "0.2.5"
+description = "Python 3 port of the Java code in \"Algorithms, 4th Edition\" by Sedgewick and Wayne"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Algorithms group at ITU Copenhagen" }]
+requires-python = ">=3.11"
+classifiers = [
+  "Operating System :: OS Independent",
+  "Natural Language :: English",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Utilities",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.urls]
+Homepage = "https://github.com/itu-algorithms/itu.algs4/"
+
+[project.optional-dependencies]
+audio = ["pygame-ce"]
+visual = ["pygame-ce"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["itu"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "I", "RUF"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[[tool.ty.overrides]]
+include = ["itu/algs4/stdlib/picture.py", "itu/algs4/stdlib/stdaudio.py", "itu/algs4/stdlib/stddraw.py"]
+
+[tool.ty.overrides.analysis]
+allowed-unresolved-imports = ["pygame", "pygame.font", "pygame.gfxdraw"]
+
+[tool.mypy]
+files = "."
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["pygame", "pygame.*"]
+ignore_missing_imports = true
+
+
+[dependency-groups]
+docs = ["sphinx"]
+dev = [
+    "coverage",
+    "mypy; implementation_name == 'cpython'",
+    "pyright",
+    "ruff",
+]

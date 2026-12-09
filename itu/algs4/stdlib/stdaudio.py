@@ -1,4 +1,5 @@
-# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip as downloaded in dec 2017
+# code based on https://introcs.cs.princeton.edu/python/code/stdlib-python.zip
+# as downloaded in dec 2017
 
 """stdaudio.py.
 
@@ -8,26 +9,32 @@ The stdaudio module defines functions related to audio.
 
 # -----------------------------------------------------------------------
 
+import array
 import sys
+from typing import Any
 
-import numpy
-import pygame
+try:
+    import pygame
+except ModuleNotFoundError as exc:
+    if exc.name == "pygame":
+        exc.add_note('Install the audio extra with uv add "itu.algs4[audio]".')
+    raise
 
 from itu.algs4.stdlib import stdio as stdio
 
 # -----------------------------------------------------------------------
 
-_SAMPLES_PER_SECOND = 44100
-_SAMPLE_SIZE = -16  # Each sample is a signed 16-bit int
-_CHANNEL_COUNT = 1  # 1 => mono, 2 => stereo
-_AUDIO_BUFFER_SIZE = 1024  # In number of samples
-_CHECK_RATE = 44100  # How often to check the queue
+_SAMPLES_PER_SECOND: int = 44100
+_SAMPLE_SIZE: int = -16
+_CHANNEL_COUNT: int = 1
+_AUDIO_BUFFER_SIZE: int = 1024
+_CHECK_RATE: int = 44100
 
-_myBuffer = []
-_MY_BUFFER_MAX_LENGTH = 4096  # Determined experimentally.
+_myBuffer: list[float] = []
+_MY_BUFFER_MAX_LENGTH: int = 4096
 
 
-def wait():
+def wait() -> None:
     """Wait for the sound queue to become empty.
 
     Informally, wait for the currently playing sound to finish.
@@ -43,28 +50,26 @@ def wait():
         clock.tick(_CHECK_RATE)
 
 
-def playSample(s):
+def playSample(s: float) -> None:
     """Play sound sample s."""
     global _myBuffer
     _myBuffer.append(s)
     if len(_myBuffer) > _MY_BUFFER_MAX_LENGTH:
-        temp = []
-        for sample in _myBuffer:
-            temp.append(numpy.int16(sample * float(0x7FFF)))
-        samples = numpy.array(temp, numpy.int16)
-        sound = pygame.sndarray.make_sound(samples)
+        temp = [int(sample * float(0x7FFF)) for sample in _myBuffer]
+        raw = array.array("h", temp).tobytes()
+        sound = pygame.mixer.Sound(buffer=raw)
         wait()
         _channel.queue(sound)
         _myBuffer = []
 
 
-def playSamples(a):
+def playSamples(a: list[Any]) -> None:
     """Play all sound samples in array a."""
     for sample in a:
         playSample(sample)
 
 
-def playArray(a):
+def playArray(a: list[Any]) -> None:
     """This function is deprecated.
 
     It has the same behavior as stdaudio.playSamples(). Please call
@@ -74,7 +79,7 @@ def playArray(a):
     playSamples(a)
 
 
-def playFile(f):
+def playFile(f: str) -> None:
     """Play all sound samples in the file whose name is f.wav."""
     a = read(f)
     playSamples(a)
@@ -84,7 +89,7 @@ def playFile(f):
     # sound.play()
 
 
-def save(f, a):
+def save(f: str, a: list[Any]) -> None:
     """Save all samples in array a to the WAVE file whose name is f.wav."""
 
     # Saving to a WAV file isn't handled by PyGame, so use the
@@ -92,41 +97,34 @@ def save(f, a):
 
     import wave
 
-    fileName = f + ".wav"
-    temp = []
-    for sample in a:
-        temp.append(int(sample * float(0x7FFF)))
-    samples = numpy.array(temp, numpy.int16)
+    fileName: str = f + ".wav"
+    temp = [int(sample * float(0x7FFF)) for sample in a]
+    raw = array.array("h", temp).tobytes()
     file = wave.open(fileName, "w")
     file.setnchannels(_CHANNEL_COUNT)
-    file.setsampwidth(2)  # 2 bytes
+    file.setsampwidth(2)
     file.setframerate(_SAMPLES_PER_SECOND)
-    file.setnframes(len(samples))
-    file.setcomptype("NONE", "descrip")  # No compression
-    file.writeframes(samples.tostring())
+    file.setnframes(len(temp))
+    file.setcomptype("NONE", "descrip")
+    file.writeframes(raw)
     file.close()
 
 
-def read(f):
+def read(f: str) -> list[Any]:
     """Read all samples from the WAVE file whose names is f.wav.
 
     Store the samples in an array, and return the array.
 
     """
-    fileName = f + ".wav"
+    fileName: str = f + ".wav"
     sound = pygame.mixer.Sound(fileName)
-    samples = pygame.sndarray.samples(sound)
-    temp = []
-    for i in range(len(samples)):
-        temp.append(float(samples[i]) / float(0x7FFF))
-    return temp
+    samples = array.array("h", sound.get_raw())
+    return [sample / 0x7FFF for sample in samples]
 
 
 # Initialize PyGame to handle audio.
 try:
-    pygame.mixer.init(
-        _SAMPLES_PER_SECOND, _SAMPLE_SIZE, _CHANNEL_COUNT, _AUDIO_BUFFER_SIZE
-    )
+    pygame.mixer.init(_SAMPLES_PER_SECOND, _SAMPLE_SIZE, _CHANNEL_COUNT, _AUDIO_BUFFER_SIZE)
     _channel = pygame.mixer.Channel(0)
 except pygame.error:
     stdio.writeln("Could not initialize PyGame")
@@ -135,13 +133,13 @@ except pygame.error:
 # -----------------------------------------------------------------------
 
 
-def _createTextAudioFile():
+def _createTextAudioFile() -> None:
     """For testing.
 
     Create a text audio file.
 
     """
-    notes = [
+    notes: list[int | float] = [
         7,
         0.270,
         5,
@@ -199,7 +197,7 @@ def _createTextAudioFile():
         outStream.writeln(note)
 
 
-def _main():
+def _main() -> None:
     """For testing."""
     import math
     import os

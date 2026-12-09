@@ -12,74 +12,43 @@ It was first created in 2018 by teaching assistants and instructors at [ITU Cope
 
 ## Installation
 
-This library requires a functioning Python 3 environment; for example, the one provided by [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main) or [Anaconda](https://www.anaconda.com/docs/getting-started/anaconda/main).
+Install uv using the instructions for your operating system. uv downloads the Python interpreter and creates a project environment for you. [Install uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-Some optional visual and auditory features depend on the [numpy](http://numpy.org) and [pygame](https://pygame.org) packages. These features are not used in the ITU course, and you shouldn't spend extra time on installing those packages unless you already have them or want to play around with the those parts on your own.
+### Using the library in a course project
 
-### With pip
-
-If you have previously installed this package under its old name, we recommend you remove it with
+The repository pins PyPy 7.3.23 (Python 3.11.15), the interpreter used by [Open Kattis](https://open.kattis.com/languages/python3). Use the same interpreter for a new course project.
 
 ```bash
-pip uninstall algs4 algs4_python
+uv init --python 3.11 ads-solutions
+cd ads-solutions
+uv python pin pypy@3.11.15
+uv add itu.algs4
+uv run python -c "from itu.algs4.stdlib import stdio; stdio.writeln('Hello World!')"
 ```
 
-Then you can install `itu.algs4` simply with
+This prints `Hello World!`. Run a solution from this directory with `uv run solution.py`. To upgrade the library, run `uv lock --upgrade-package itu.algs4` followed by `uv sync`.
+
+### Running the repository examples
+
+Clone or download this repository, then run these commands from the directory containing `pyproject.toml`. The `--no-dev` flag installs just the library.
 
 ```bash
-pip install itu.algs4
+uv sync --locked --no-dev
+uv run --no-dev examples/hello_world.py
 ```
 
-If you have already installed `itu.algs4` and want to upgrade to a new version, run:
+For the test suite, development tools, and documentation build, see the [contributor guide](CONTRIBUTING.md).
+
+### Optional graphics and audio
+
+The algorithms and numerical statistics work without multimedia packages. In this checkout, the `visual` extra enables images, drawing, and plotting. The `audio` extra enables sound. Both install `pygame-ce`. The right-click save dialog in `stddraw` also uses Tkinter. You can save directly to a filename with `stddraw.save("drawing.png")`. Choose the extra your script uses.
 
 ```bash
-pip install itu.algs4 --upgrade
+uv run --extra visual your_drawing.py
+uv run --extra audio your_audio.py
 ```
 
-To test that you have installed the library correctly, run this command:
-
-```bash
-python -c 'from itu.algs4.stdlib import stdio; stdio.write("Hello World!")'
-```
-
-It should greet you. If an error message appears instead, the library is not installed correctly.
-
-### Alternative: With pip and git
-
-If git is available, the following command will install the library in your Python environment:
-
-```bash
-pip install git+https://github.com/itu-algorithms/itu.algs4
-```
-
-### Alternative: With pip and zip
-
-To install this library without git:
-
-1. Download and unzip the repository.
-2. Open a command prompt or terminal and navigate to the downloaded folder. There should be the file `setup.py`.
-3. Use the command `pip3 install .` to install the package (this will also work for updating the package, when a newer version is available). If your Python installation is system-wide, use `sudo pip3 install .`
-
-### Alternative: Step-by-step guide for Windows
-
-To install the Python package `itu.algs4`:
-
-- Download the repository by pressing the green "Clone or download" button, and pressing "Download ZIP".
-- Extract the content of the zip to your Desktop (you can delete the folder after installing the package).
-- Open the "Command Prompt" by pressing "Windows + R", type "cmd" in the window that appears, and press "OK".
-- If you saved the folder on the Desktop you should be able to navigate to the folder by typing "cd Desktop\itu.algs4-master".
-
-```
-C:\Users\user>cd Desktop\itu.algs4-master
-```
-
-- When in the correct folder, type `pip install .` to install the package.
-
-```
-C:\Users\user\Desktop\itu.algs4-master>pip install .
-```
-
-- After this, the package should be installed correctly and you can delete the folder from your Desktop.
+To use this checkout from a separate course project, run `uv add --extra visual ../itu.algs4` or `uv add --extra audio ../itu.algs4`, adjusting the path to your copy. PyPI release 0.2.5 uses the older multimedia dependencies.
 
 ## Package structure
 
@@ -113,7 +82,7 @@ from itu.algs4.stdlib import stdio
 stdio.write("Hello World!\n")
 ```
 
-It can be run with the command `python hello_world.py`.
+From the repository root, run `uv run --no-dev examples/hello_world.py`.
 
 ### Sort numbers
 
