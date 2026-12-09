@@ -229,8 +229,7 @@ class RabinKarp:
     """The RabinKarp class finds the first occurence of a pattern string in a
     text string.
 
-    This implementation uses the Monte Carlo version of the Rabin-Karp
-    algorithm.
+    This implementation verifies candidate matches after comparing hashes.
 
     """
 
@@ -240,6 +239,7 @@ class RabinKarp:
         :param pat: the pattern string
 
         """
+        self.pat = pat
         self.M: int = len(pat)
         self.R: int = 256
         self.Q: int = long_random_prime(32)
@@ -266,17 +266,20 @@ class RabinKarp:
         R = self.R
         patHash = self.patHash
         txtHash = self._hash(txt, M)
-        if patHash == txtHash:
+        if patHash == txtHash and self._check(txt, 0):
             return 0
         for i in range(M, N):
             txtHash = (txtHash + Q - RM * (ord(txt[i - M]) % Q)) % Q
             txtHash = ((txtHash * R) + ord(txt[i])) % Q
-            if patHash == txtHash:
-                if self._check(i - M + 1):
-                    return i - M + 1
+            offset = i - M + 1
+            if patHash == txtHash and self._check(txt, offset):
+                return offset
         return N
 
-    def _check(self, i: int) -> bool:
+    def _check(self, txt: str, offset: int) -> bool:
+        for j in range(self.M):
+            if self.pat[j] != txt[offset + j]:
+                return False
         return True
 
     def _hash(self, key: str, M: int) -> int:

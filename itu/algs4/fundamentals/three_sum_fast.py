@@ -1,11 +1,15 @@
+from itertools import pairwise
+
 from itu.algs4.fundamentals import binary_search
 
 
 class ThreeSumFast:
     @staticmethod
     def count(a: list[int]) -> int:
-        # Count triples that sum to 0
+        """Count zero-sum triples, raising ValueError if any values repeat."""
         a.sort()
+        if any(left == right for left, right in pairwise(a)):
+            raise ValueError("array contains duplicate integers")
         n = len(a)
         count = 0
         for i in range(n):

@@ -157,9 +157,10 @@ class EdgeWeightedGraph:
         for v in range(self._V):
             self_loops = 0
             for e in self.adj(v):
-                if e.other(v) > v:
+                w = e.other(v)
+                if w > v:
                     edges.add(e)
-                elif e.other(v) is v:
+                elif w == v:
                     if self_loops % 2 == 0:
                         edges.add(e)
                     self_loops += 1

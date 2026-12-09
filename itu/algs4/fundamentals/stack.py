@@ -3,7 +3,7 @@
 # Python 3
 
 from collections.abc import Iterator
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, cast
 
 from itu.algs4.errors import NoSuchElementException
 
@@ -78,8 +78,7 @@ class Stack(Generic[T]):
         if self.is_empty():
             raise NoSuchElementException("Stack underflow")
         assert self._first is not None
-        item = self._first.item
-        assert item is not None
+        item = cast(T, self._first.item)
         self._first = self._first.next
         self._n -= 1
         return item
@@ -95,9 +94,7 @@ class Stack(Generic[T]):
         if self.is_empty():
             raise NoSuchElementException("Stack underflow")
         assert self._first is not None
-        item = self._first.item
-        assert item is not None
-        return item
+        return cast(T, self._first.item)
 
     def __repr__(self) -> str:
         """Returns a string representation of this stack.
@@ -119,9 +116,7 @@ class Stack(Generic[T]):
         """
         current = self._first
         while current is not None:
-            item = current.item
-            assert item is not None
-            yield item
+            yield cast(T, current.item)
             current = current.next
 
 
@@ -147,9 +142,7 @@ class FixedCapacityStack(Generic[T]):
         if self.is_empty():
             raise NoSuchElementException("Stack underflow")
         self.n -= 1
-        item = self.a[self.n]
-        assert item is not None
-        return item
+        return cast(T, self.a[self.n])
 
 
 class ResizingArrayStack(Generic[T]):
@@ -182,17 +175,14 @@ class ResizingArrayStack(Generic[T]):
         if self.is_empty():
             raise NoSuchElementException("Stack underflow")
         self.n -= 1
-        item = self.a[self.n]
+        item = cast(T, self.a[self.n])
         self.a[self.n] = None
         if self.n > 0 and self.n <= len(self.a) // 4:
             self.resize(len(self.a) // 2)
-        assert item is not None
         return item
 
     def __iter__(self) -> Iterator[T]:
         i = self.n - 1
         while i >= 0:
-            item = self.a[i]
-            assert item is not None
-            yield item
+            yield cast(T, self.a[i])
             i -= 1

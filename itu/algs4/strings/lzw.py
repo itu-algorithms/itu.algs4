@@ -25,6 +25,10 @@ def compress() -> None:
     """Reads a sequence of 8-bit bytes from standard input; compresses them using
     LZW compression with 12-bit codewords; and writes the results to standard
     output."""
+    if BinaryStdIn.is_empty():
+        BinaryStdOut.write_int(_R, _W)
+        BinaryStdOut.close()
+        return
     input_ = BinaryStdIn.read_string()
     st: TST[int] = TST()
     for i in range(0, _R):

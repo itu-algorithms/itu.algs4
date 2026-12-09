@@ -36,7 +36,8 @@ class DirectedDFS:
         self.reachables = 0
         for s_ in s:
             self._validate_vertex(s_)
-            self._dfs(G, s_)
+            if not self.marked[s_]:
+                self._dfs(G, s_)
 
     def _dfs(self, G: Digraph, v: int) -> None:
         self.reachables += 1

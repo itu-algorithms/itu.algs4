@@ -13,18 +13,22 @@ class BoyerMoore:
 
     """
 
-    def __init__(self, pat: str) -> None:
+    def __init__(self, pat: str, radix: int = 256) -> None:
         """Preprocesses the pattern string.
 
         :param pat: the pattern string
+        :param radix: alphabet size, one greater than the largest supported code point
+        :raises ValueError: if radix is nonpositive or a pattern character is outside it
 
         """
+        if radix <= 0:
+            raise ValueError("radix must be positive")
+        if any(ord(char) >= radix for char in pat):
+            raise ValueError("pattern contains a character outside the radix")
         self.pat = pat
-        M = len(pat)
-        R = 256
-        self.right = [-1 for i in range(0, R)]  # -1 for chars not in pattern
-        for j in range(0, M):
-            self.right[ord(pat[j])] = j
+        self.right = [-1] * radix  # -1 for chars not in pattern
+        for j, char in enumerate(pat):
+            self.right[ord(char)] = j
 
     def search(self, txt: str) -> int:
         """Returns the index of the first occurrrence of the pattern string in
@@ -33,6 +37,7 @@ class BoyerMoore:
         :param txt: the text string
         :return: the index of the first occurrence of the pattern string
             in the text string; N if no such match
+        :raises ValueError: if the search encounters a character outside the radix
 
         """
         N = len(txt)
@@ -44,7 +49,10 @@ class BoyerMoore:
             skip = 0
             for j in range(M - 1, -1, -1):
                 if not (self.pat[j] == txt[i + j]):
-                    skip = j - self.right[ord(txt[i + j])]
+                    code_point = ord(txt[i + j])
+                    if code_point >= len(self.right):
+                        raise ValueError("text contains a character outside the radix")
+                    skip = j - self.right[code_point]
                     if skip < 1:
                         skip = 1
                     break

@@ -44,6 +44,7 @@ class Topological:
 
         """
         self._order: list[int] | None = None
+        self._vertex_count = digraph.V()
 
         finder: DirectedCycle | EdgeWeightedDirectedCycle
         if isinstance(digraph, Digraph):
@@ -55,7 +56,7 @@ class Topological:
             dfs = DepthFirstOrder(digraph)
             order_stack = dfs.reverse_post()
             self._order = [v for v in order_stack]
-            self._rank = [0] * digraph.V()
+            self._rank = [0] * self._vertex_count
             i = 0
             for v in self._order:
                 self._rank[v] = i
@@ -81,12 +82,12 @@ class Topological:
         return self._order is not None
 
     def rank(self, v: int) -> int:
-        """The the rank of vertex v in the topological order -1 if the digraph
-        is not a DAG.
+        """Return the rank of vertex v, or -1 if the digraph has no topological order.
 
         :param v: the vertex
         :returns: the position of vertex v in a topological order of the digraph,
             -1 if the digraph is not a DAG
+        :raises ValueError: if v is outside the graph's vertex range
 
         """
         self._validate_vertex(v)
@@ -96,10 +97,8 @@ class Topological:
             return -1
 
     def _validate_vertex(self, v: int) -> None:
-        # throw an IllegalArgumentException unless 0 <= v < V
-        V = len(self._rank)
-        if v < 0 or v >= V:
-            raise ValueError("vertex {} is not between 0 and {}", v, (V - 1))
+        if v < 0 or v >= self._vertex_count:
+            raise ValueError(f"vertex {v} is not between 0 and {self._vertex_count - 1}")
 
 
 if __name__ == "__main__":

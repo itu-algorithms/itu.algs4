@@ -14,21 +14,28 @@ is the alphabet size.
 
 
 class KMP:
-    def __init__(self, pat: str) -> None:
+    def __init__(self, pat: str, radix: int = 256) -> None:
         """Preprocesses the pattern string.
 
         :param pat: the pattern string
+        :param radix: alphabet size, one greater than the largest supported code point
+        :raises ValueError: if radix is nonpositive or a pattern character is outside it
 
         """
+        if radix <= 0:
+            raise ValueError("radix must be positive")
+        if any(ord(char) >= radix for char in pat):
+            raise ValueError("pattern contains a character outside the radix")
         self.pat = pat
         M = len(pat)
-        R = 256
-        self.dfa = [[0 for c in range(0, M)] for r in range(0, R)]
+        self.dfa = [[0] * M for _ in range(radix)]
+        if M == 0:
+            return
         self.dfa[ord(pat[0])][0] = 1
         X = 0
         for j in range(1, M):
             # Compute dfa[][j]
-            for c in range(0, R):
+            for c in range(radix):
                 self.dfa[c][j] = self.dfa[c][X]  # Copy mismatch cases
             self.dfa[ord(pat[j])][j] = j + 1  # Set match case
             X = self.dfa[ord(pat[j])][X]  # Update restart state
@@ -39,7 +46,8 @@ class KMP:
 
         :param txt: the text string
         :return: the index of the first occurrence of the pattern string
-            in the text string; N if no such match
+            in the text string, 0 for an empty pattern, or N if no match exists
+        :raises ValueError: if the search encounters a character outside the radix
 
         """
         N = len(txt)
@@ -47,7 +55,10 @@ class KMP:
         j = 0
         i = 0
         while i < N and j < M:
-            j = self.dfa[ord(txt[i])][j]
+            code_point = ord(txt[i])
+            if code_point >= len(self.dfa):
+                raise ValueError("text contains a character outside the radix")
+            j = self.dfa[code_point][j]
             i += 1
         if j == M:  # found (hit end of pattern)
             return i - M

@@ -77,9 +77,9 @@ class BinaryStdIn:
         x = BinaryStdIn.buffer_
         x <<= 8 - BinaryStdIn.n
         oldN = BinaryStdIn.n
-        if BinaryStdIn.is_empty():
-            raise EOFError("Reading from empty input stream")
         BinaryStdIn._fill_buffer()
+        if BinaryStdIn.is_empty():
+            raise EOFError("Fewer than eight bits remain in the input stream")
         BinaryStdIn.n = oldN
         x |= BinaryStdIn.buffer_ >> BinaryStdIn.n
         return chr(x & 0xFF)

@@ -198,8 +198,9 @@ class LinearProbingHashST(Generic[K, V]):
             if key is None:
                 continue
             val = self.values[i]
-            if self.get(key) != val:
-                print(f"get[{key}] = {self.get(key)}; values[i] = {val}")
+            found = self.get(key)
+            if found is not val:
+                print(f"get[{key}] = {found}; values[i] = {val}")
                 return False
         return True
 

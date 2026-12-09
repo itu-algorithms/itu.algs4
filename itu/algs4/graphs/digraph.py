@@ -125,13 +125,15 @@ class Digraph:
             raise ValueError(f"vertex {v} is not between 0 and {self._V}")
 
     def add_edge(self, v: int, w: int) -> None:
-        """Adds the undirected edge v-w to this graph.
+        """Adds the directed edge from v to w to this graph.
 
         :param v: one vertex in the edge
         :param w: the other vertex in the edge
         :raises ValueError: unless both 0 <= v < V and 0 <= w < V
 
         """
+        self._validateVertex(v)
+        self._validateVertex(w)
         self._adj[v].add(w)  # add w to v's list
         self._E += 1
 

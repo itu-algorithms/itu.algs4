@@ -54,12 +54,8 @@ class SparseVector:
         """
         if i < 0 or i >= self.d:
             raise ValueError("Illegal index")
-        if self.st.contains(i):
-            val = self.st.get(i)
-            assert isinstance(val, float)
-            return val
-        else:
-            return 0.0
+        value = self.st.get(i)
+        return 0.0 if value is None else float(value)
 
     def nnz(self) -> int:
         """Returns the number of nonzero entries in this vector.

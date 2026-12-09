@@ -31,6 +31,22 @@ ORDERED_ST_IMPLEMENTATIONS = [
 
 
 class TestSymbolTable(unittest.TestCase):
+    def test_ordered_keys(self) -> None:
+        for constructor in ORDERED_ST_IMPLEMENTATIONS:
+            with self.subTest(st=constructor.__name__):
+                st = constructor()
+                self.assertEqual(list(st.keys()), [])
+                self.assertEqual(list(st.keys(1, 3)), [])
+
+                for key in (5, 1, 3, 2):
+                    st.put(key, key)
+
+                self.assertEqual(list(st.keys()), [1, 2, 3, 5])
+                self.assertEqual(list(st.keys(lo=2, hi=3)), [2, 3])
+                self.assertEqual(list(st.keys(0, 4)), [1, 2, 3])
+                self.assertEqual(list(st.keys(3, 3)), [3])
+                self.assertEqual(list(st.keys(5, 1)), [])
+
     def test_is_empty(self) -> None:
         for constructor in ST_IMPLEMENTATIONS:
             with self.subTest(st=constructor.__name__):

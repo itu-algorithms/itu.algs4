@@ -1,6 +1,6 @@
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, overload
 
-from .._types import Comparable
+from .._types import _OMITTED_BOUND, Comparable, _OmittedBound
 from ..errors.errors import IllegalArgumentException, NoSuchElementException
 from ..fundamentals.queue import Queue
 
@@ -134,7 +134,8 @@ class RedBlackBST(Generic[Key, Val]):
 
         return self._get(self._root, key)
 
-    def _get(self, x: Node[Key, Val] | None, key: Key) -> Val | None:
+    @staticmethod
+    def _get(x: Node[Key, Val] | None, key: Key) -> Val | None:
         """Returns value with the given key in subtree rooted at x. None if no
         such key.
 
@@ -450,29 +451,33 @@ class RedBlackBST(Generic[Key, Val]):
         else:
             return self._max(x.right)
 
-    def keys(self) -> Queue[Key]:
-        """Returns all keys in the symbol table.
+    @overload
+    def keys(self) -> Queue[Key]: ...
 
-        :return: all keys in the symbol table
+    @overload
+    def keys(self, lo: Key, hi: Key) -> Queue[Key]: ...
 
-        """
-        if self.is_empty():
-            return Queue()
-        return self.keys_range(self.min(), self.max())
-
-    def keys_range(self, lo: Key, hi: Key) -> Queue[Key]:
-        """Returns all keys in the symbol table in the given range.
+    def keys(
+        self, lo: Key | _OmittedBound = _OMITTED_BOUND, hi: Key | _OmittedBound = _OMITTED_BOUND
+    ) -> Queue[Key]:
+        """Returns keys in ascending order, optionally between inclusive bounds.
 
         :param lo: minimum endpoint
         :param hi: maximum endpoint
-        :return: all keys in the symbol table between lo (inclusive) and hi (inclusive)
-        :raises IllegalArgumentException: if either lo or hi is None
-
+        :raises TypeError: if only one endpoint is supplied
+        :raises IllegalArgumentException: if either endpoint is None
         """
+        if isinstance(lo, _OmittedBound) and isinstance(hi, _OmittedBound):
+            if self.is_empty():
+                return Queue()
+            return self.keys(self.min(), self.max())
+        if isinstance(lo, _OmittedBound) or isinstance(hi, _OmittedBound):
+            raise TypeError("keys() requires either zero or two bounds")
         if lo is None:
             raise IllegalArgumentException("first argument to keys() is None")
         if hi is None:
             raise IllegalArgumentException("second argument to keys() is None")
+
         queue: Queue[Key] = Queue()
         self._keys(self._root, queue, lo, hi)
         return queue

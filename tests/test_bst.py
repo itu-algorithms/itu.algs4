@@ -109,7 +109,7 @@ class LargerBSTMethods(unittest.TestCase):
     def test_range(self) -> None:
         R = [6, 7, 10, 13]
         i = 0
-        for x in self.bst.range_keys(5, 13):
+        for x in self.bst.keys(5, 13):
             self.assertEqual(x, R[i])
             i += 1
 

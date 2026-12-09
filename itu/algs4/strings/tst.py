@@ -116,14 +116,19 @@ class TST(Generic[V]):
     # @param val the value
     # @raises ValueError if key is None
 
-    def put(self, key: str, val: V) -> None:
+    def put(self, key: str, val: V | None) -> None:
         if key is None:
             raise ValueError("calls put() with null key")  # TODO IllegalArgumentException
-        if not self.contains(key):
-            self.n += 1
+        exists = self.contains(key)
+        if val is None and not exists:
+            return
         self.root = self._put(self.root, key, val, 0)
+        if val is None:
+            self.n -= 1
+        elif not exists:
+            self.n += 1
 
-    def _put(self, x: _TSTNode[V] | None, key: str, val: V, d: int) -> _TSTNode[V]:
+    def _put(self, x: _TSTNode[V] | None, key: str, val: V | None, d: int) -> _TSTNode[V]:
         node: _TSTNode[V]
         if x is None:
             node = self.Node()

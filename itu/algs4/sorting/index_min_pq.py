@@ -156,7 +156,9 @@ class IndexMinPQ(Generic[Key]):
         index = self.qp[i]
         self._exch(index, self.n)
         self.n -= 1
-        self._sink(index)
+        if index <= self.n:
+            self._swim(index)
+            self._sink(index)
         self.keys[i] = None
         self.qp[i] = -1
 

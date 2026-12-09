@@ -113,7 +113,7 @@ class LargerRedBlackBSTMethods(unittest.TestCase):
     def test_range(self) -> None:
         T = [6, 7, 10, 13]
         i = 0
-        for k in self.st.keys_range(5, 13):
+        for k in self.st.keys(5, 13):
             self.assertEqual(k, T[i])
             i += 1
 

@@ -58,4 +58,4 @@ if __name__ == "__main__":
     print("Start times:")
     for i in range(N):
         print(f"{i:4d}: {lp.dist_to(i):5.1f}")
-    print(f"Finish time: {lp.dist_to(N - 1):5.1f}")
+    print(f"Finish time: {lp.dist_to(sink):5.1f}")

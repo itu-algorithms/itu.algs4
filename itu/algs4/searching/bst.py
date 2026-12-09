@@ -3,9 +3,9 @@
 # Python 3
 
 import sys
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, overload
 
-from .._types import Comparable
+from .._types import _OMITTED_BOUND, Comparable, _OmittedBound
 from ..errors.errors import IllegalArgumentException, NoSuchElementException
 from ..fundamentals.queue import Queue
 
@@ -263,33 +263,46 @@ class BST(Generic[Key, Val]):
             return temp_node
         return node
 
-    def keys(self) -> Queue[Key]:
-        """Returns all keys in the symbol table as a list."""
-        if self.is_empty():
-            return Queue()
-        return self.range_keys(self.min(), self.max())
+    @overload
+    def keys(self) -> Queue[Key]: ...
 
-    def range_keys(self, lo: Key, hi: Key) -> Queue[Key]:
-        """returns all keys in the symbol table in the given range as a list.
+    @overload
+    def keys(self, lo: Key, hi: Key) -> Queue[Key]: ...
+
+    def keys(
+        self, lo: Key | _OmittedBound = _OMITTED_BOUND, hi: Key | _OmittedBound = _OMITTED_BOUND
+    ) -> Queue[Key]:
+        """Returns keys in ascending order, optionally between inclusive bounds.
 
         :param lo: minimum endpoint
         :param hi: maximum endpoint
-        :return: all keys in symbol table between lo (inclusive) and hi (inclusive)
-
+        :raises TypeError: if only one endpoint is supplied
+        :raises IllegalArgumentException: if either endpoint is None
         """
+        if isinstance(lo, _OmittedBound) and isinstance(hi, _OmittedBound):
+            if self.is_empty():
+                return Queue()
+            return self.keys(self.min(), self.max())
+        if isinstance(lo, _OmittedBound) or isinstance(hi, _OmittedBound):
+            raise TypeError("keys() requires either zero or two bounds")
+        if lo is None:
+            raise IllegalArgumentException("first argument to keys() is None")
+        if hi is None:
+            raise IllegalArgumentException("second argument to keys() is None")
+
         queue: Queue[Key] = Queue()
-        self._range_keys(self._root, queue, lo, hi)
+        self._keys(self._root, queue, lo, hi)
         return queue
 
-    def _range_keys(self, node: Node[Key, Val] | None, queue: Queue[Key], lo: Key, hi: Key) -> None:
+    def _keys(self, node: Node[Key, Val] | None, queue: Queue[Key], lo: Key, hi: Key) -> None:
         if node is None:
             return
         elif lo < node.key:
-            self._range_keys(node.left, queue, lo, hi)
+            self._keys(node.left, queue, lo, hi)
         if not lo > node.key and not hi < node.key:
             queue.enqueue(node.key)
         if hi > node.key:
-            self._range_keys(node.right, queue, lo, hi)
+            self._keys(node.right, queue, lo, hi)
 
     def select(self, k: int) -> Key:
         """Return the kth smallest key in the symbol table.

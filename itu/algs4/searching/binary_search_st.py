@@ -2,9 +2,9 @@
 # see README.md for details
 # This is python3
 
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, overload
 
-from itu.algs4._types import Comparable
+from itu.algs4._types import _OMITTED_BOUND, Comparable, _OmittedBound
 from itu.algs4.fundamentals.queue import Queue
 
 K = TypeVar("K", bound=Comparable)
@@ -350,27 +350,28 @@ class BinarySearchST(Generic[K, V]):
         else:
             return self.rank(hi) - self.rank(lo)
 
-    def keys(self) -> Queue[K]:
-        """
-        Returns all keys in this symbol table as an  Iterable.
-        To iterate over all of the keys in the symbol table named  st,
-        use the foreach notation: for (Key key : st.keys()).
+    @overload
+    def keys(self) -> Queue[K]: ...
 
-        :returns: all keys in this symbol table
-        """
-        return self.keys_between(self.min(), self.max())
+    @overload
+    def keys(self, lo: K, hi: K) -> Queue[K]: ...
 
-    def keys_between(self, lo: K | None, hi: K | None) -> Queue[K]:
-        """Returns all keys in this symbol table in the given range, as an
-        Iterable.
+    def keys(
+        self, lo: K | _OmittedBound = _OMITTED_BOUND, hi: K | _OmittedBound = _OMITTED_BOUND
+    ) -> Queue[K]:
+        """Returns keys in ascending order, optionally between inclusive bounds.
 
         :param lo: minimum endpoint
         :param hi: maximum endpoint
-        :returns: all keys in this symbol table between lo
-            (inclusive) and hi (inclusive)
-        :raises ValueError: if either lo or hi are None
-
+        :raises TypeError: if only one endpoint is supplied
+        :raises ValueError: if either endpoint is None
         """
+        if isinstance(lo, _OmittedBound) and isinstance(hi, _OmittedBound):
+            if self.is_empty():
+                return Queue()
+            return self.keys(self.min(), self.max())
+        if isinstance(lo, _OmittedBound) or isinstance(hi, _OmittedBound):
+            raise TypeError("keys() requires either zero or two bounds")
         if lo is None:
             raise ValueError("first argument to keys() is None")
         if hi is None:

@@ -87,6 +87,7 @@ class BreadthFirstPaths:
         :raises ValueError: unless 0 <= v < V
 
         """
+        self._validateVertex(v)
         return self._marked[v]
 
     def dist_to(self, v: int) -> float:

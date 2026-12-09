@@ -24,3 +24,10 @@ class Comparable(Protocol):
     def __ge__(self, other: Any, /) -> bool:
         """Return True if self is greater than or equal to other."""
         ...
+
+
+class _OmittedBound:
+    """Distinguish a missing range bound from an explicit None."""
+
+
+_OMITTED_BOUND = _OmittedBound()

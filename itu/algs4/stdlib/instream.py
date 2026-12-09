@@ -14,6 +14,8 @@ import sys
 from typing import Protocol
 from urllib import request as urllib
 
+from itu.algs4.stdlib._int_token import parse_int_token
+
 
 class _StreamProtocol(Protocol):
     def readline(self) -> str | bytes: ...
@@ -53,6 +55,7 @@ class InStream:
         self._buffer = ""
         self._stream: _StreamProtocol | None = None
         self._readingWebPage = False
+        self._owns_stream = fileOrUrl is not None
 
         if fileOrUrl is None:
             # To change the mode of sys.stdin:
@@ -121,33 +124,12 @@ class InStream:
     # -------------------------------------------------------------------
 
     def readInt(self) -> int:
-        """Discard leading white space characters from the stream wrapped by
-        self.
+        """Read the next whitespace-delimited token as a signed 32-bit decimal integer.
 
-        Then read from the stream a sequence of characters comprising an
-        integer.  Convert the sequence of characters to an integer, and
-        return the integer.  Raise an EOFError if no non-whitespace
-        characters remain in the stream.  Raise a ValueError if the next
-        characters to be read from the stream cannot comprise an
-        integer.
-
+        Accept US-style thousands separators. Raise EOFError if no token remains
+        or ValueError if the token is invalid or outside the 32-bit range.
         """
-        s = self._readRegExp(r"[-+]?(0[xX][\dA-Fa-f]+|0[0-7]*|\d+)")
-        radix = 10
-        strLength = len(s)
-        if (strLength >= 1) and (s[0:1] == "0"):
-            radix = 8
-        if (strLength >= 2) and (s[0:2] == "-0"):
-            radix = 8
-        if (strLength >= 2) and (s[0:2] == "0x"):
-            radix = 16
-        if (strLength >= 2) and (s[0:2] == "0X"):
-            radix = 16
-        if (strLength >= 3) and (s[0:3] == "-0x"):
-            radix = 16
-        if (strLength >= 3) and (s[0:3] == "-0X"):
-            radix = 16
-        return int(s, radix)
+        return parse_int_token(self.readString())
 
     # -------------------------------------------------------------------
 
@@ -314,8 +296,8 @@ class InStream:
     # -------------------------------------------------------------------
 
     def __del__(self) -> None:
-        """Close the stream wrapped by self."""
-        if self._stream is not None:
+        """Close a file or URL stream opened by this instance."""
+        if self._owns_stream and self._stream is not None:
             self._stream.close()
 
 

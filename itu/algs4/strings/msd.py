@@ -26,6 +26,10 @@ def _insertion(a: list[str], lo: int, hi: int, d: int) -> None:
             j -= 1
 
 
+def _char_at(word: str, d: int) -> int:
+    return ord(word[d]) if d < len(word) else -1
+
+
 # sort from a[lo] to a[hi], starting at the dth character
 def _sort(a: list[str], lo: int, hi: int, d: int, aux: list[str | None], radix: int) -> None:
     if hi <= lo + cutoff:
@@ -35,7 +39,7 @@ def _sort(a: list[str], lo: int, hi: int, d: int, aux: list[str | None], radix: 
     # compute frequency counts
     count = [0] * (radix + 2)
     for i in range(lo, hi + 1):
-        ch = ord(a[i][d])  # get number representation of character
+        ch = _char_at(a[i], d)
         count[ch + 2] += 1
 
     # compute cumulates
@@ -44,7 +48,7 @@ def _sort(a: list[str], lo: int, hi: int, d: int, aux: list[str | None], radix: 
 
     # move data
     for i in range(lo, hi + 1):
-        ch = ord(a[i][d])
+        ch = _char_at(a[i], d)
         aux[count[ch + 1]] = a[i]
         count[ch + 1] += 1
 
@@ -60,10 +64,10 @@ def _sort(a: list[str], lo: int, hi: int, d: int, aux: list[str | None], radix: 
 
 
 def sort(a: list[str], radix: int = 256) -> None:
-    """Rearranges the array of 32-bit integers in ascending order. Currently
-    assumes that the integers are nonnegative.
+    """Rearranges the array of strings in ascending lexicographic order.
 
     :param a: the array to be sorted
+    :param radix: alphabet size, one greater than the largest supported code point
 
     """
     n = len(a)
